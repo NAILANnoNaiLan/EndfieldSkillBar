@@ -17,6 +17,9 @@ def T(text, *args):
 
 
 EN = {
+    "侧键1": "Mouse 4",
+    "侧键2": "Mouse 5",
+    "中键": "Middle Click",
     "战技":
         "Battle Skill",
     "连携技":

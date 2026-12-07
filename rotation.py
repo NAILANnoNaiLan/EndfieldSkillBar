@@ -54,6 +54,11 @@ CONTROL_KEYS = ("start", "restart", "pause", "back")
 CONTROL_NAMES = _Names({"start": "开始技能轴", "restart": "重新开始", "pause": "暂停 / 继续", "back": "后退一步"})
 
 
+def key_label(name):
+    """按键名显示用：鼠标侧键/中键的名字按界面语言翻译（配置里存的是中文名）。"""
+    return T(name) if name in ("侧键1", "侧键2", "中键") else name
+
+
 def key_hint(step, keybinds=None):
     """某一步在游戏里该怎么按；轻击/重击显示次数，如“轻击×3”。"""
     if is_attack(step):
@@ -62,8 +67,8 @@ def key_hint(step, keybinds=None):
         return f"{name}×{step.get('count', 1)}"
     kb = keybinds or DEFAULT_KEYBINDS
     if step["type"] == "combo":
-        return kb["combo"]["name"]
-    k = kb["slots"][step["slot"]]["name"]
+        return key_label(kb["combo"]["name"])
+    k = key_label(kb["slots"][step["slot"]]["name"])
     return T("长按{0}", k) if step["type"] == "ultimate" else k
 
 

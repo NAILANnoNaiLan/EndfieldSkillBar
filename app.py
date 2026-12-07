@@ -733,7 +733,7 @@ class Overlay:
                                   label=rot.CONTROL_NAMES[k] + (f"  ({name})" if name else ""))
 
     def key_name(self, k):
-        return self.kb.get(k, {}).get("name", "")
+        return rot.key_label(self.kb.get(k, {}).get("name", ""))
 
     def apply_appearance(self):
         s = self.cfg["settings"]
@@ -1038,7 +1038,7 @@ class Overlay:
             got = rot.SKILL_NAMES[kind] + ("" if slot is None else T("（{0}号位）", slot + 1))
             status = T("{0}   第{1}轮   按错了：{2}", axis['name'], r.cycle, got)
         elif total and self.last_key and time.monotonic() - self.last_key[1] < 1.5:
-            status = T("{0}   第{1}轮   收到：{2}", axis['name'], r.cycle, self.last_key[0])
+            status = T("{0}   第{1}轮   收到：{2}", axis['name'], r.cycle, rot.key_label(self.last_key[0]))
         elif total:
             status = T("{0}   第{1}轮", axis['name'], r.cycle)
         else:
@@ -1851,7 +1851,7 @@ class KeyBindDialog:
             r = 2 * r
             ttk.Label(f, text=label).grid(row=r, column=0, sticky="w", pady=3)
             cur = self.get(key)
-            text = T("请按键…（Esc 取消）") if self.waiting == key else cur["name"]
+            text = T("请按键…（Esc 取消）") if self.waiting == key else rot.key_label(cur["name"])
             ttk.Button(f, text=text, width=20, style="Accent.TButton" if self.waiting == key else "Key.TButton",
                        command=lambda k=key: self.wait_for(k)).grid(row=r, column=1, padx=(12, 0), pady=2)
         self.msg = ttk.Label(f, text="", foreground="#ff7a5c")
@@ -1879,7 +1879,7 @@ class KeyBindDialog:
         others = [self.get(k) for k in self.all_keys() if k != key]
         self.build()
         if any(k and k["scan"] == entry["scan"] for k in others):
-            self.msg.config(text=T("“{0}”已经绑定给别的功能了，换一个键。", entry['name']))
+            self.msg.config(text=T("“{0}”已经绑定给别的功能了，换一个键。", rot.key_label(entry['name'])))
             return
         if key[0] == "slot":
             self.kb["slots"][key[1]] = entry
@@ -2085,7 +2085,7 @@ class Editor:
         op = rot.find_operator(self.cfg, self.axis["team"][i]) if self.axis["team"][i] else None
         cell = ttk.Frame(body)
         cell.grid(row=i, column=0, sticky="w", pady=3)
-        ttk.Label(cell, text=T("{0}号位\n[{1}]", i + 1, self.kb['slots'][i]['name']), justify="center",
+        ttk.Label(cell, text=T("{0}号位\n[{1}]", i + 1, rot.key_label(self.kb['slots'][i]['name'])), justify="center",
                   width=6).pack(side="left")
         tk.Button(cell, image=self._avatar(op, px(48)), text=(op["name"] if op else T("点我选干员")),
                   compound="top", width=px(84), command=lambda i=i: self.choose_member(i)).pack(side="left")
@@ -3016,7 +3016,7 @@ class Tutorial:
     def _steps(self):
         ov = self.ov
         k = lambda name: ov.key_name(name) or T("未设置")
-        slots = lambda: "/".join(s["name"] for s in ov.kb["slots"])
+        slots = lambda: "/".join(rot.key_label(s["name"]) for s in ov.kb["slots"])
         return [
             dict(title=T("欢迎使用终末地排轴工具"),
                  text=T("这是一个悬浮在游戏上方的技能轴提示条：你事先排好一套技能顺序，"
@@ -3055,7 +3055,7 @@ class Tutorial:
                       "不用等排完轴再保存，以后所有技能轴都能用这些干员。"),
                  target=lambda: self._ed("op_save_btn"), enter=lambda: self._editor(1)),
             dict(title=T("组队：选 4 个干员"),
-                 text=T("回到「技能轴」页。左边 4 行是队伍的 1~4 号位，顺序要和游戏里的队伍顺序一致。\n· 点某一行的头像，从弹出的列表里选干员\n· 按键规则：战技 = 点按该号位的键（{0}）；终结技 = 长按同一个键，或 Alt+该键；连携技 = {1}（所有干员一样）", slots(), ov.kb['combo']['name']),
+                 text=T("回到「技能轴」页。左边 4 行是队伍的 1~4 号位，顺序要和游戏里的队伍顺序一致。\n· 点某一行的头像，从弹出的列表里选干员\n· 按键规则：战技 = 点按该号位的键（{0}）；终结技 = 长按同一个键，或 Alt+该键；连携技 = {1}（所有干员一样）", slots(), rot.key_label(ov.kb['combo']['name'])),
                  target=lambda: self._ed("team_body"), enter=lambda: self._editor(0)),
             dict(title=T("把技能加进技能轴"),
                  text=T("每行头像右边是这个干员的战技、连携技、终结技图标。点一下，这个技能就加到下面的技能轴里：\n"

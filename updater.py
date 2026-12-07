@@ -16,6 +16,7 @@ import tempfile
 import urllib.request
 import zipfile
 
+from i18n import T
 from version import REPO, VERSION
 
 ASSET_NAME = "EndfieldSkillBar-update.zip"
@@ -88,7 +89,7 @@ def apply_update(blob, app_dir=None):
     portable = os.path.isdir(os.path.join(root_dir, "runtime"))
     zf = zipfile.ZipFile(io.BytesIO(blob))
     if zf.testzip() is not None:
-        raise ValueError("更新包损坏")
+        raise ValueError(T("更新包损坏"))
     plan = []
     for info in zf.infolist():
         if info.is_dir():
@@ -106,7 +107,7 @@ def apply_update(blob, app_dir=None):
             continue  # 用户数据和运行环境永远不动
         plan.append((info, os.path.join(base, *parts)))
     if not any(os.path.basename(t) == "app.py" for _, t in plan):
-        raise ValueError("更新包里没有程序文件")
+        raise ValueError(T("更新包里没有程序文件"))
     staged = []
     try:
         for info, target in plan:

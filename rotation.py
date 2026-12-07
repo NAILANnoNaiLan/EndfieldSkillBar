@@ -10,12 +10,22 @@ import json
 import os
 import sys
 
+from i18n import T
+
 SKILL_TYPES = ("battle", "combo", "ultimate")
-SKILL_NAMES = {"battle": "战技", "combo": "连携技", "ultimate": "终结技"}
+class _Names(dict):
+    """名字表：取值时按当前界面语言翻译。"""
+
+    def __getitem__(self, k):
+        return T(dict.__getitem__(self, k))
+
+
+SKILL_NAMES = _Names({"battle": "战技", "combo": "连携技", "ultimate": "终结技"})
 SLOT_KEYS = ("1", "2", "3", "4")
 COMBO_KEY = "e"
 ATTACK_TYPES = ("light", "heavy", "jump")
-ATTACK_NAMES = {"light": "轻击", "heavy": "重击", "jump": "跳跃攻击"}
+ATTACK_SHORT_EN = {"light": "ATK", "heavy": "Final", "jump": "Dive"}  # 英文界面里图标下面放不下全名
+ATTACK_NAMES = _Names({"light": "轻击", "heavy": "重击", "jump": "跳跃攻击"})
 MAX_ATTACK_COUNT = 30
 
 
@@ -41,18 +51,20 @@ DEFAULT_KEYBINDS = {
     "back": {"scan": 65, "name": "F7"},
 }
 CONTROL_KEYS = ("start", "restart", "pause", "back")
-CONTROL_NAMES = {"start": "开始技能轴", "restart": "重新开始", "pause": "暂停 / 继续", "back": "后退一步"}
+CONTROL_NAMES = _Names({"start": "开始技能轴", "restart": "重新开始", "pause": "暂停 / 继续", "back": "后退一步"})
 
 
 def key_hint(step, keybinds=None):
     """某一步在游戏里该怎么按；轻击/重击显示次数，如“轻击×3”。"""
     if is_attack(step):
-        return f"{ATTACK_NAMES[step['type']]}×{step.get('count', 1)}"
+        import i18n
+        name = ATTACK_SHORT_EN[step["type"]] if i18n.LANG == "en" else ATTACK_NAMES[step["type"]]
+        return f"{name}×{step.get('count', 1)}"
     kb = keybinds or DEFAULT_KEYBINDS
     if step["type"] == "combo":
         return kb["combo"]["name"]
     k = kb["slots"][step["slot"]]["name"]
-    return f"长按{k}" if step["type"] == "ultimate" else k
+    return T("长按{0}", k) if step["type"] == "ultimate" else k
 
 
 def scan_map(keybinds):
@@ -231,6 +243,7 @@ DEFAULT_SETTINGS = {
     "locked": False,        # 悬浮条是否锁定（锁定后只能点锁定键）
     "tutorial_done": False,  # 新手教程看过 / 跳过了（第一次打开时自动弹出）
     "auto_update": True,    # 启动时检查新版本
+    "lang": "",             # 界面语言 zh / en；空 = 第一次启动时让用户选
     "skip_version": "",     # 用户选了「跳过这个版本」的版本号
     "keybinds": DEFAULT_KEYBINDS,
     "hotkeys": {},
@@ -264,7 +277,7 @@ def find_operator(cfg, op_id):
 def team_member(cfg, rotation, slot):
     """技能轴第 slot 个位置上的干员；没选干员时返回占位干员。"""
     op = find_operator(cfg, rotation["team"][slot]) if rotation["team"][slot] else None
-    return op or blank_operator(None, f"{slot + 1}号位")
+    return op or blank_operator(None, T("{0}号位", slot + 1))
 
 
 def clean_steps(steps):
@@ -377,14 +390,14 @@ def migrate(user):
                 cfg["operators"].append(_clean_operator(o, o["id"]))
         ids = {o["id"] for o in cfg["operators"]}
         for r in user.get("rotations", []):
-            rot = blank_rotation(r.get("name") or "未命名")
+            rot = blank_rotation(r.get("name") or T("未命名"))
             team = (list(r.get("team", [])) + [None] * 4)[:4]
             rot["team"] = [t if t in ids else None for t in team]
             rot["steps"] = clean_steps(r.get("steps", []))
             cfg["rotations"].append(rot)
         cfg["current"] = int(user.get("current", 0))
     elif "team" in user:  # v1/v2 旧格式
-        rot = blank_rotation("默认轴")
+        rot = blank_rotation(T("默认轴"))
         for i, m in enumerate(user["team"][:4]):
             op = _clean_operator(m, f"op{i + 1}")
             cfg["operators"].append(op)
@@ -393,7 +406,7 @@ def migrate(user):
         cfg["rotations"].append(rot)
 
     if not cfg["rotations"]:
-        cfg["rotations"].append(blank_rotation("默认轴"))
+        cfg["rotations"].append(blank_rotation(T("默认轴")))
     if not 0 <= cfg["current"] < len(cfg["rotations"]):
         cfg["current"] = 0
     return cfg

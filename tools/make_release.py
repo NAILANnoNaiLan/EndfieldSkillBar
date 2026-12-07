@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "release_out")
-APP_FILES = ["app.py", "rotation.py", "updater.py", "version.py", "mouse_hook.py",
+APP_FILES = ["app.py", "rotation.py", "updater.py", "version.py", "i18n.py", "mouse_hook.py",
              "app.ico", "app_icon.png"]
 PORTABLE = ["Start.bat", "Start_no_admin.bat", "CreateDesktopShortcut.bat", "README.txt"]
 LAUNCHER = os.path.join(ROOT, "launcher", "EndfieldSkillBar.exe")

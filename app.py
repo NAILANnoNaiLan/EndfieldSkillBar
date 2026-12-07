@@ -20,7 +20,9 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
+import i18n
 import updater
+from i18n import T
 from version import VERSION
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk
@@ -372,7 +374,7 @@ class GameHeader(tk.Canvas):
         big = (FONT, -px(18), "bold")
         c.create_text(px(8), h * 0.45, anchor="w", text="//", fill=ACCENT, font=big)
         c.create_text(px(34), h * 0.45, anchor="w", text=self.title, fill="#ffffff", font=big)
-        if self.sub:
+        if self.sub and i18n.LANG == "zh":  # 英文界面里标题本身就是英文，不再重复副标题
             tw = tkfont.Font(font=big).measure(self.title)
             c.create_text(px(34) + tw + px(14), h * 0.45 + px(4), anchor="w", text=self.sub, fill="#5a5d65",
                           font=("Consolas", -px(10)))
@@ -593,7 +595,7 @@ class Overlay:
         self.cfg = rot.load_config()
         rot.save_config(self.cfg)  # 旧版配置自动转换成新格式
         self.root = tk.Tk()
-        self.root.title("终末地技能轴")
+        self.root.title(T("终末地技能轴"))
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.configure(bg=BG_HEX)
@@ -656,23 +658,29 @@ class Overlay:
         self.menu = tk.Menu(self.root, tearoff=0)
         self.axis_menu = tk.Menu(self.menu, tearoff=0)
         self.axis_var = tk.IntVar()
-        self.menu.add_cascade(label="切换技能轴", menu=self.axis_menu)
-        self.menu.add_command(label="编辑技能轴 / 干员库…", command=self.open_editor)
-        self.menu.add_command(label="按键绑定…", command=self.open_keybinds)
-        self.menu.add_command(label="外观（透明度）…", command=self.open_appearance)
-        self.menu.add_command(label="自动拉伸并居中", command=self.fit_screen)
-        self.menu.add_command(label="新手教程…", command=self.open_tutorial)
-        self.menu.add_command(label=f"检查更新…（当前 v{VERSION}）", command=lambda: self.check_updates(manual=True))
+        self.menu.add_cascade(label=T("切换技能轴"), menu=self.axis_menu)
+        self.menu.add_command(label=T("编辑技能轴 / 干员库…"), command=self.open_editor)
+        self.menu.add_command(label=T("按键绑定…"), command=self.open_keybinds)
+        self.menu.add_command(label=T("外观（透明度）…"), command=self.open_appearance)
+        self.menu.add_command(label=T("自动拉伸并居中"), command=self.fit_screen)
+        self.menu.add_command(label=T("新手教程…"), command=self.open_tutorial)
+        self.lang_menu = tk.Menu(self.menu, tearoff=0)
+        self.lang_var = tk.StringVar(value=i18n.LANG)
+        for code, name in LANGUAGES:
+            self.lang_menu.add_radiobutton(label=name, value=code, variable=self.lang_var,
+                                           command=lambda c=code: self.switch_language(c))
+        self.menu.add_cascade(label="语言 / Language", menu=self.lang_menu)
+        self.menu.add_command(label=T("检查更新…（当前 v{0}）", VERSION), command=lambda: self.check_updates(manual=True))
         self.menu.add_separator()
         self.ctl_index = self.menu.index("end") + 1
-        self.menu.add_command(label="开始技能轴", command=self.start)
-        self.menu.add_command(label="重新开始", command=self.restart)
-        self.menu.add_command(label="暂停/继续", command=self.toggle_pause)
-        self.menu.add_command(label="后退一步", command=self.back)
+        self.menu.add_command(label=T("开始技能轴"), command=self.start)
+        self.menu.add_command(label=T("重新开始"), command=self.restart)
+        self.menu.add_command(label=T("暂停/继续"), command=self.toggle_pause)
+        self.menu.add_command(label=T("后退一步"), command=self.back)
         self.menu.add_separator()
         if sys.platform == "win32" and not is_admin():
-            self.menu.add_command(label="以管理员身份重启", command=self.restart_admin)
-        self.menu.add_command(label="退出", command=self.quit)
+            self.menu.add_command(label=T("以管理员身份重启"), command=self.restart_admin)
+        self.menu.add_command(label=T("退出"), command=self.quit)
 
         self.apply_config()
         self.root.after(200, self.no_activate)
@@ -863,7 +871,7 @@ class Overlay:
         try:
             import keyboard
         except ImportError:
-            messagebox.showerror("缺少依赖", "请先运行：pip install keyboard")
+            messagebox.showerror(T("缺少依赖"), T("请先运行：pip install keyboard"))
             return
 
         def on_event(e):
@@ -1021,21 +1029,21 @@ class Overlay:
         axis = self.current_axis
 
         if sys.platform == "win32" and not self.admin and total and (self.paused or not self.last_key):
-            status = "未以管理员运行：游戏窗口里可能收不到按键，点上方「管理员重启」"
+            status = T("未以管理员运行：游戏窗口里可能收不到按键，点上方「管理员重启」")
         elif self.paused and total:
             k = self.key_name("start")
-            status = f"{axis['name']}   " + (f"按 {k} 开始" if k else "点「开始」开始")
+            status = f"{axis['name']}   " + (T("按 {0} 开始", k) if k else T("点「开始」开始"))
         elif total and self.miss and time.monotonic() - self.miss[0] < 1.2:
             kind, slot = self.miss[1]
-            got = rot.SKILL_NAMES[kind] + ("" if slot is None else f"（{slot + 1}号位）")
-            status = f"{axis['name']}   第{r.cycle}轮   按错了：{got}"
+            got = rot.SKILL_NAMES[kind] + ("" if slot is None else T("（{0}号位）", slot + 1))
+            status = T("{0}   第{1}轮   按错了：{2}", axis['name'], r.cycle, got)
         elif total and self.last_key and time.monotonic() - self.last_key[1] < 1.5:
-            status = f"{axis['name']}   第{r.cycle}轮   收到：{self.last_key[0]}"
+            status = T("{0}   第{1}轮   收到：{2}", axis['name'], r.cycle, self.last_key[0])
         elif total:
-            status = f"{axis['name']}   第{r.cycle}轮"
+            status = T("{0}   第{1}轮", axis['name'], r.cycle)
         else:
-            status = f"{axis['name']}：点上方「编辑」开始排轴"
-        self.draw_status(status, warn=status.startswith("未以管理员"))
+            status = T("{0}：点上方「编辑」开始排轴", axis['name'])
+        self.draw_status(status, warn=status.startswith(T("未以管理员")))
         self.draw_toolbar()
         # 右下角缩放把手（锁定时隐藏）
         W, H = self.win_w, self.win_h
@@ -1421,7 +1429,7 @@ class Overlay:
                                   fill=mix("#fff3b0", "#111111", q), width=max(1, s // 22))
                 if q < 0.85:
                     f = self.font(max(10, s // 4), True)
-                    txt = "终结技"
+                    txt = T("终结技")
                     th = f.metrics("linespace") * 1.2
                     tw = f.measure(txt) + th
                     slide = ease(min(1.0, q / 0.25))
@@ -1436,11 +1444,11 @@ class Overlay:
 
     # ---------- 工具栏 ----------
     def toolbar_items(self):
-        items = [("axis", "切换轴 ▾"), ("fit", "自动拉伸并居中"), ("edit", "编辑"), ("keys", "按键"), ("look", "外观"), ("help", "教程"), ("back", "后退"), ("reset", "重新开始"),
-                 ("pause", "开始" if self.paused else "暂停")]
+        items = [("axis", T("切换轴 ▾")), ("fit", T("自动拉伸并居中")), ("edit", T("编辑")), ("keys", T("按键")), ("look", T("外观")), ("help", T("教程")), ("back", T("后退")), ("reset", T("重新开始")),
+                 ("pause", T("开始") if self.paused else T("暂停"))]
         if sys.platform == "win32" and not is_admin():
-            items.append(("admin", "管理员重启"))
-        items.append(("quit", "退出"))
+            items.append(("admin", T("管理员重启")))
+        items.append(("quit", T("退出")))
         return items
 
     def draw_toolbar(self):
@@ -1450,7 +1458,7 @@ class Overlay:
             c.create_rectangle(0, 0, W, tb, fill=TB_BG, outline="")
             c.create_line(0, tb - 1, W, tb - 1, fill=LINE)
             c.create_polygon(0, 0, max(4, tb // 5), 0, max(4, tb // 5), tb - 1, 0, tb - 1, fill=ACCENT, outline="")
-        lock_text = "已锁定（点此解锁）" if self.locked else "锁定"
+        lock_text = T("已锁定（点此解锁）") if self.locked else T("锁定")
         items = self.toolbar_items()
         # 字号放不下时自动缩小
         px = self.fs_tb
@@ -1664,20 +1672,30 @@ class Overlay:
             info = result.get("info")
             if "error" in result:
                 if manual:
-                    messagebox.showwarning("检查更新", f"连接 GitHub 失败，请稍后再试。\n\n{result['error']}",
+                    messagebox.showwarning(T("检查更新"), T("连接 GitHub 失败，请稍后再试。\n\n{0}", result['error']),
                                            parent=self.root)
                 return
             if info is None:
                 if manual:
-                    messagebox.showinfo("检查更新", "还没有配置更新地址。", parent=self.root)
+                    messagebox.showinfo(T("检查更新"), T("还没有配置更新地址。"), parent=self.root)
                 return
             newer = updater.is_newer(info["version"])
             skipped = info["version"] == self.cfg["settings"].get("skip_version")
             if newer and (manual or not skipped) and info.get("url"):
                 self.update_win = UpdateDialog(self, info)
             elif manual:
-                messagebox.showinfo("检查更新", f"已经是最新版本（v{VERSION}）。", parent=self.root)
+                messagebox.showinfo(T("检查更新"), T("已经是最新版本（v{0}）。", VERSION), parent=self.root)
         wait()
+
+    def switch_language(self, code):
+        """切换界面语言：保存设置，重启后生效。"""
+        if code == self.cfg["settings"].get("lang"):
+            return
+        self.cfg["settings"]["lang"] = code
+        rot.save_config(self.cfg)
+        if messagebox.askyesno("语言 / Language", "重启后生效，现在重启吗？\nRestart now to apply the new language?",
+                               parent=self.root):
+            self.restart_after_update()
 
     def skip_version(self, version):
         self.cfg["settings"]["skip_version"] = version
@@ -1688,7 +1706,7 @@ class Overlay:
         try:
             subprocess.Popen(updater.restart_command(), cwd=os.path.dirname(os.path.abspath(__file__)))
         except Exception as e:
-            messagebox.showinfo("更新完成", f"更新完成，请手动重新打开程序。\n({e})", parent=self.root)
+            messagebox.showinfo(T("更新完成"), T("更新完成，请手动重新打开程序。\n({0})", e), parent=self.root)
         self.quit()
 
     def open_tutorial(self):
@@ -1734,15 +1752,15 @@ class Overlay:
         old = {k: s.get(k) for k in keys}
         win = self.look_win = tk.Toplevel(self.root)
         fade_in(win)
-        win.title("外观")
+        win.title(T("外观"))
         win.attributes("-topmost", True)
         win.resizable(False, False)
-        GameHeader(win, "外观", "APPEARANCE  //  OPACITY . FADE").pack(fill="x")
+        GameHeader(win, T("外观"), "APPEARANCE  //  OPACITY . FADE").pack(fill="x")
         f = ttk.Frame(win, padding=12)
         f.pack(fill="both", expand=True)
-        rows = [("bg_opacity", "背景透明度", 0, "0 = 背景完全透明，只剩图标和文字"),
-                ("opacity", "图标和文字透明度", 10, "100 = 完全不透明，最清楚"),
-                ("fade", "后面技能淡出程度", 0, "0 = 后面的技能和当前一样清楚")]
+        rows = [("bg_opacity", T("背景透明度"), 0, T("0 = 背景完全透明，只剩图标和文字")),
+                ("opacity", T("图标和文字透明度"), 10, T("100 = 完全不透明，最清楚")),
+                ("fade", T("后面技能淡出程度"), 0, T("0 = 后面的技能和当前一样清楚"))]
         vars_, lbls = {}, {}
 
         def live(*_):
@@ -1776,8 +1794,8 @@ class Overlay:
         game_footer(f).grid(row=9, column=0, columnspan=3, sticky="ew", pady=(12, 0))
         b = ttk.Frame(f)
         b.grid(row=10, column=0, columnspan=3, sticky="e", pady=(6, 0))
-        ttk.Button(b, text="保存", style="Accent.TButton", command=lambda: done(True)).pack(side="right")
-        ttk.Button(b, text="取消", command=lambda: done(False)).pack(side="right", padx=6)
+        ttk.Button(b, text=T("保存"), style="Accent.TButton", command=lambda: done(True)).pack(side="right")
+        ttk.Button(b, text=T("取消"), command=lambda: done(False)).pack(side="right", padx=6)
         win.protocol("WM_DELETE_WINDOW", lambda: done(False))
         live()
 
@@ -1810,7 +1828,7 @@ class KeyBindDialog:
         self.kb = json.loads(json.dumps(overlay.kb))
         self.win = tk.Toplevel(overlay.root)
         fade_in(self.win)
-        self.win.title("按键绑定")
+        self.win.title(T("按键绑定"))
         self.win.attributes("-topmost", True)
         self.win.resizable(False, False)
         self.win.protocol("WM_DELETE_WINDOW", self.cancel)
@@ -1820,20 +1838,20 @@ class KeyBindDialog:
     def build(self):
         for w in self.win.winfo_children():
             w.destroy()
-        GameHeader(self.win, "按键绑定", "KEY BINDING  //  SKILL . COMBO . CONTROL").pack(fill="x")
+        GameHeader(self.win, T("按键绑定"), "KEY BINDING  //  SKILL . COMBO . CONTROL").pack(fill="x")
         f = ttk.Frame(self.win, padding=12)
         f.pack(fill="both", expand=True)
-        rows = [(f"{i + 1} 号位  战技 / 终结技", ("slot", i)) for i in range(4)] + [("连携技（所有干员）", ("combo", None))]
+        rows = [(T("{0} 号位  战技 / 终结技", i + 1), ("slot", i)) for i in range(4)] + [(T("连携技（所有干员）"), ("combo", None))]
         rows += [(rot.CONTROL_NAMES[k], (k, None)) for k in rot.CONTROL_KEYS]
         for r, (label, key) in enumerate(rows, 1):
             if key[0] == "slot" and key[1] == 0:
-                game_section(f, "技能键").grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
+                game_section(f, T("技能键")).grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
             if key[0] == "start":
-                game_section(f, "控制键").grid(row=2 * r - 1, column=0, columnspan=2, sticky="ew", pady=(8, 2))
+                game_section(f, T("控制键")).grid(row=2 * r - 1, column=0, columnspan=2, sticky="ew", pady=(8, 2))
             r = 2 * r
             ttk.Label(f, text=label).grid(row=r, column=0, sticky="w", pady=3)
             cur = self.get(key)
-            text = "请按键…（Esc 取消）" if self.waiting == key else cur["name"]
+            text = T("请按键…（Esc 取消）") if self.waiting == key else cur["name"]
             ttk.Button(f, text=text, width=20, style="Accent.TButton" if self.waiting == key else "Key.TButton",
                        command=lambda k=key: self.wait_for(k)).grid(row=r, column=1, padx=(12, 0), pady=2)
         self.msg = ttk.Label(f, text="", foreground="#ff7a5c")
@@ -1841,9 +1859,9 @@ class KeyBindDialog:
         game_footer(f).grid(row=41, column=0, columnspan=2, sticky="ew", pady=(10, 0))
         b = ttk.Frame(f)
         b.grid(row=42, column=0, columnspan=2, sticky="ew", pady=(6, 0))
-        ttk.Button(b, text="恢复默认", command=self.defaults).pack(side="left")
-        ttk.Button(b, text="保存", style="Accent.TButton", command=self.save).pack(side="right")
-        ttk.Button(b, text="取消", command=self.cancel).pack(side="right", padx=6)
+        ttk.Button(b, text=T("恢复默认"), command=self.defaults).pack(side="left")
+        ttk.Button(b, text=T("保存"), style="Accent.TButton", command=self.save).pack(side="right")
+        ttk.Button(b, text=T("取消"), command=self.cancel).pack(side="right", padx=6)
 
     def wait_for(self, key):
         self.waiting = key
@@ -1861,7 +1879,7 @@ class KeyBindDialog:
         others = [self.get(k) for k in self.all_keys() if k != key]
         self.build()
         if any(k and k["scan"] == entry["scan"] for k in others):
-            self.msg.config(text=f"“{entry['name']}”已经绑定给别的功能了，换一个键。")
+            self.msg.config(text=T("“{0}”已经绑定给别的功能了，换一个键。", entry['name']))
             return
         if key[0] == "slot":
             self.kb["slots"][key[1]] = entry
@@ -1907,28 +1925,28 @@ class Editor:
         self.thumbs = ImageCache()
         self.win = tk.Toplevel(overlay.root)
         fade_in(self.win)
-        self.win.title("终末地排轴工具")
+        self.win.title(T("终末地排轴工具"))
         self.win.attributes("-topmost", True)
         self.win.protocol("WM_DELETE_WINDOW", self.cancel)
 
-        GameHeader(self.win, "终末地排轴工具", "ROTATION EDITOR  //  TEAM . SKILLS . TIMELINE").pack(fill="x")
+        GameHeader(self.win, T("终末地排轴工具"), "ROTATION EDITOR  //  TEAM . SKILLS . TIMELINE").pack(fill="x")
         outer = ttk.Frame(self.win, padding=(8, 2, 8, 8))
         outer.pack(fill="both", expand=True)
         self.nb = ttk.Notebook(outer, style="Game.TNotebook")
-        self.tabs = GameTabs(outer, self.nb, ["技能轴", "干员库"])
+        self.tabs = GameTabs(outer, self.nb, [T("技能轴"), T("干员库")])
         self.tabs.pack(fill="x", pady=(0, 6))
         self.nb.pack(fill="both", expand=True)
         self.axis_tab = ttk.Frame(self.nb, padding=8)
         self.op_tab = ttk.Frame(self.nb, padding=8)
-        self.nb.add(self.axis_tab, text="技能轴")
-        self.nb.add(self.op_tab, text="干员库")
+        self.nb.add(self.axis_tab, text=T("技能轴"))
+        self.nb.add(self.op_tab, text=T("干员库"))
         self.nb.bind("<<NotebookTabChanged>>", lambda e: self.build_current_tab(), add="+")
         game_footer(outer).pack(fill="x", pady=(6, 0))
         bottom = ttk.Frame(outer)
         bottom.pack(fill="x", pady=(4, 0))
-        self.save_btn = ttk.Button(bottom, text="保存并使用当前技能轴", style="Accent.TButton", command=self.save)
+        self.save_btn = ttk.Button(bottom, text=T("保存并使用当前技能轴"), style="Accent.TButton", command=self.save)
         self.save_btn.pack(side="right")
-        ttk.Button(bottom, text="取消", command=self.cancel).pack(side="right", padx=6)
+        ttk.Button(bottom, text=T("取消"), command=self.cancel).pack(side="right", padx=6)
         if not self.cfg["operators"]:
             self.nb.select(self.op_tab)
         self.build_current_tab()
@@ -1951,7 +1969,7 @@ class Editor:
         return img
 
     def _avatar(self, op, size):
-        return self._thumb(abs_asset(op.get("avatar", "")) if op else "", (op["name"][:2] if op else "空"),
+        return self._thumb(abs_asset(op.get("avatar", "")) if op else "", (op["name"][:2] if op else T("空")),
                            (90, 90, 100), size)
 
     def _img_button(self, parent, rel, label, color, tip, cmd):
@@ -2001,20 +2019,20 @@ class Editor:
         # 选择 / 管理技能轴
         top = self.axis_top = ttk.Frame(tab)
         top.pack(fill="x")
-        ttk.Label(top, text="技能轴：").pack(side="left")
+        ttk.Label(top, text=T("技能轴：")).pack(side="left")
         names = [r["name"] for r in self.cfg["rotations"]]
         self.axis_box = ttk.Combobox(top, values=names, state="readonly", width=24)
         self.axis_box.current(self.axis_i)
         self.axis_box.bind("<<ComboboxSelected>>", lambda e: self.select_axis(self.axis_box.current()))
         self.axis_box.pack(side="left", padx=4)
-        for text, cmd in (("新建", self.new_axis), ("复制", self.copy_axis),
-                          ("重命名", self.rename_axis), ("删除", self.delete_axis)):
+        for text, cmd in ((T("新建"), self.new_axis), (T("复制"), self.copy_axis),
+                          (T("重命名"), self.rename_axis), (T("删除"), self.delete_axis)):
             ttk.Button(top, text=text, command=cmd).pack(side="left", padx=2)
 
         # 队伍（左侧竖排）+ 每人的技能按钮（同一行）
-        body = ttk.LabelFrame(tab, text="// 队伍与技能", padding=8)
+        body = ttk.LabelFrame(tab, text=T("// 队伍与技能"), padding=8)
         body.pack(fill="x", pady=8)
-        ttk.Label(body, text="点头像换干员；点技能加入技能轴（插在选中的技能后面，没选中就加到末尾）",
+        ttk.Label(body, text=T("点头像换干员；点技能加入技能轴（插在选中的技能后面，没选中就加到末尾）"),
                   foreground=SUBTEXT, wraplength=px(760)).grid(row=5, column=0, columnspan=2, sticky="w", pady=(6, 0))
         self.team_body = body
         self.team_cells = {}
@@ -2022,17 +2040,17 @@ class Editor:
             self.fill_slot(i)
         atk = self.atk_frame = ttk.Frame(body)
         atk.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Label(atk, text="攻击提示（不检测按键）  次数：").pack(side="left")
+        ttk.Label(atk, text=T("攻击提示（不检测按键）  次数：")).pack(side="left")
         ttk.Spinbox(atk, from_=1, to=rot.MAX_ATTACK_COUNT, width=4, textvariable=self.atk_count).pack(side="left")
         for t in rot.ATTACK_TYPES:
             img = self._thumb(abs_asset(self.cfg["attack_icons"].get(t, "")), rot.ATTACK_NAMES[t], TYPE_COLORS[t], px(32))
-            tk.Button(atk, image=img, text=f"添加{rot.ATTACK_NAMES[t]}", compound="left", width=px(130), anchor="w",
+            tk.Button(atk, image=img, text=T("添加{0}", rot.ATTACK_NAMES[t]), compound="left", width=px(130), anchor="w",
                       command=lambda t=t: self.add({"type": t, "count": self._atk_count()})).pack(side="left", padx=4)
 
         # 排轴面板：横向图标条，可拖动排序
-        strip = ttk.LabelFrame(tab, text="// 技能轴", padding=6)
+        strip = ttk.LabelFrame(tab, text=T("// 技能轴"), padding=6)
         strip.pack(fill="both", expand=True)
-        ttk.Label(strip, text="拖动图标调整顺序 · 双击图标添加/修改备注 · Shift+点击选一段后点「分组」 · 滚轮左右滚动 · Delete 删除选中",
+        ttk.Label(strip, text=T("拖动图标调整顺序 · 双击图标添加/修改备注 · Shift+点击选一段后点「分组」 · 滚轮左右滚动 · Delete 删除选中"),
                   foreground=SUBTEXT, wraplength=px(760)).pack(anchor="w", pady=(0, 4))
         self.strip = tk.Canvas(strip, height=self.ICON + px(84), bg=BG_HEX, highlightthickness=0, width=px(900))
         self.strip.pack(fill="x", expand=True)
@@ -2050,10 +2068,10 @@ class Editor:
         self.win.bind("<Delete>", lambda e: self.remove())
         btns = ttk.Frame(strip)
         btns.pack(fill="x", pady=(6, 0))
-        for text, cmd in (("← 左移", lambda: self.move(-1)), ("右移 →", lambda: self.move(1)),
-                          ("删除", self.remove), ("备注标签", self.edit_note),
-                          ("改攻击次数", self.set_attack_count), ("分组 / 组标签", self.group_selected),
-                          ("取消分组", self.ungroup), ("清空", self.clear)):
+        for text, cmd in ((T("← 左移"), lambda: self.move(-1)), (T("右移 →"), lambda: self.move(1)),
+                          (T("删除"), self.remove), (T("备注标签"), self.edit_note),
+                          (T("改攻击次数"), self.set_attack_count), (T("分组 / 组标签"), self.group_selected),
+                          (T("取消分组"), self.ungroup), (T("清空"), self.clear)):
             ttk.Button(btns, text=text, command=cmd).pack(side="left", padx=2)
         self.strip_info = ttk.Label(btns, text="")
         self.strip_info.pack(side="right")
@@ -2067,9 +2085,9 @@ class Editor:
         op = rot.find_operator(self.cfg, self.axis["team"][i]) if self.axis["team"][i] else None
         cell = ttk.Frame(body)
         cell.grid(row=i, column=0, sticky="w", pady=3)
-        ttk.Label(cell, text=f"{i + 1}号位\n[{self.kb['slots'][i]['name']}]", justify="center",
+        ttk.Label(cell, text=T("{0}号位\n[{1}]", i + 1, self.kb['slots'][i]['name']), justify="center",
                   width=6).pack(side="left")
-        tk.Button(cell, image=self._avatar(op, px(48)), text=(op["name"] if op else "点我选干员"),
+        tk.Button(cell, image=self._avatar(op, px(48)), text=(op["name"] if op else T("点我选干员")),
                   compound="top", width=px(84), command=lambda i=i: self.choose_member(i)).pack(side="left")
         sk = ttk.Frame(body)
         sk.grid(row=i, column=1, sticky="w", padx=(10, 0))
@@ -2083,9 +2101,9 @@ class Editor:
                 if f == 2:
                     step["form"] = 2
                 img = self._thumb(abs_asset(rot.skill_image(op, step)), rot.SKILL_NAMES[t], TYPE_COLORS[t], px(32))
-                tag = ("形态二·" if f == 2 else ("形态一·" if len(forms) > 1 else ""))
+                tag = (T("形态二·") if f == 2 else (T("形态一·") if len(forms) > 1 else ""))
                 tk.Button(sk, image=img, text=f"{tag}{rot.SKILL_NAMES[t]}\n[{rot.key_hint(step, self.kb)}]",
-                          compound="left", justify="left", width=px(124), anchor="w",
+                          compound="left", justify="left", width=px(124 if i18n.LANG == "zh" else 168), anchor="w",
                           command=lambda s=step: self.add(s)).pack(side="left", padx=2)
             if f == 1 and len(forms) > 1:
                 ttk.Separator(sk, orient="vertical").pack(side="left", fill="y", padx=6)
@@ -2191,10 +2209,10 @@ class Editor:
         if hasattr(self, "strip_info"):
             rng = self.sel_range()
             if rng and rng[0] != rng[1]:
-                info = f"，已选第 {rng[0] + 1}~{rng[1] + 1} 步"
+                info = T("，已选第 {0}~{1} 步", rng[0] + 1, rng[1] + 1)
             else:
-                info = f"，已选第 {self.sel + 1} 步" if self.sel is not None else ""
-            self.strip_info.config(text=f"共 {n} 步" + info)
+                info = T("，已选第 {0} 步", self.sel + 1) if self.sel is not None else ""
+            self.strip_info.config(text=T("共 {0} 步", n) + info)
 
     def _scroll_to(self, i):
         c = self.strip
@@ -2253,10 +2271,10 @@ class Editor:
         """弹出带头像的干员选择菜单。"""
         top = tk.Toplevel(self.win)
         fade_in(top)
-        top.title(f"选择 {slot + 1} 号位干员")
+        top.title(T("选择 {0} 号位干员", slot + 1))
         top.attributes("-topmost", True)
         top.transient(self.win)
-        GameHeader(top, f"选择 {slot + 1} 号位干员", "SELECT OPERATOR").pack(fill="x")
+        GameHeader(top, T("选择 {0} 号位干员", slot + 1), "SELECT OPERATOR").pack(fill="x")
         frame = ttk.Frame(top, padding=8)
         frame.pack(fill="both", expand=True)
         ops = self.cfg["operators"]
@@ -2269,7 +2287,7 @@ class Editor:
             self.refresh_list()    # 技能条上的头像/图标
 
         cols = 8
-        items = [(None, "空位")] + [(o, o["name"]) for o in ops]
+        items = [(None, T("空位"))] + [(o, o["name"]) for o in ops]
         for k, (o, name) in enumerate(items):
             img = self.thumbs.get(abs_asset(o.get("avatar", "")) if o else "", px(56),
                                   name[:2], (90, 90, 100) if o else (60, 60, 60))
@@ -2280,7 +2298,7 @@ class Editor:
                 b.config(relief="sunken", bg=ACCENT, fg="#111111")
             b.grid(row=k // cols, column=k % cols, padx=2, pady=2)
         if not ops:
-            ttk.Label(frame, text="干员库还是空的，先到「干员库」页添加干员。").grid(row=1, column=0, columnspan=cols)
+            ttk.Label(frame, text=T("干员库还是空的，先到「干员库」页添加干员。")).grid(row=1, column=0, columnspan=cols)
         top._imgs = imgs
 
     def select_axis(self, i):
@@ -2289,11 +2307,11 @@ class Editor:
         self.build_axis_tab()
 
     def _ask_name(self, title, initial=""):
-        name = simpledialog.askstring(title, "技能轴名称：", initialvalue=initial, parent=self.win)
+        name = simpledialog.askstring(title, T("技能轴名称："), initialvalue=initial, parent=self.win)
         return name.strip() if name and name.strip() else None
 
     def new_axis(self):
-        name = self._ask_name("新建技能轴")
+        name = self._ask_name(T("新建技能轴"))
         if name:
             new = rot.blank_rotation(name)
             new["team"] = list(self.axis["team"])  # 默认沿用当前队伍
@@ -2301,7 +2319,7 @@ class Editor:
             self.select_axis(len(self.cfg["rotations"]) - 1)
 
     def copy_axis(self):
-        name = self._ask_name("复制技能轴", self.axis["name"] + " 副本")
+        name = self._ask_name(T("复制技能轴"), self.axis["name"] + T(" 副本"))
         if name:
             new = json.loads(json.dumps(self.axis))
             new["name"] = name
@@ -2309,16 +2327,16 @@ class Editor:
             self.select_axis(len(self.cfg["rotations"]) - 1)
 
     def rename_axis(self):
-        name = self._ask_name("重命名技能轴", self.axis["name"])
+        name = self._ask_name(T("重命名技能轴"), self.axis["name"])
         if name:
             self.axis["name"] = name
             self.build_axis_tab()
 
     def delete_axis(self):
         if len(self.cfg["rotations"]) == 1:
-            messagebox.showinfo("删除", "至少要保留一个技能轴", parent=self.win)
+            messagebox.showinfo(T("删除"), T("至少要保留一个技能轴"), parent=self.win)
             return
-        if messagebox.askyesno("删除", f"确定删除技能轴「{self.axis['name']}」？", parent=self.win):
+        if messagebox.askyesno(T("删除"), T("确定删除技能轴「{0}」？", self.axis['name']), parent=self.win):
             del self.cfg["rotations"][self.axis_i]
             if self.cfg["current"] >= len(self.cfg["rotations"]):
                 self.cfg["current"] = 0
@@ -2350,7 +2368,7 @@ class Editor:
             self.refresh_list(min(i, len(self.axis["steps"]) - 1))
 
     def clear(self):
-        if messagebox.askyesno("清空", "确定清空这个技能轴的所有步骤？", parent=self.win):
+        if messagebox.askyesno(T("清空"), T("确定清空这个技能轴的所有步骤？"), parent=self.win):
             self.axis["steps"].clear()
             self.sel = None
             self.refresh_list()
@@ -2359,10 +2377,10 @@ class Editor:
         """给选中的步骤添加/修改备注标签（显示在悬浮栏上），留空则删除。"""
         i = self.selected()
         if i is None:
-            messagebox.showinfo("备注标签", "先在技能轴里点选一个技能", parent=self.win)
+            messagebox.showinfo(T("备注标签"), T("先在技能轴里点选一个技能"), parent=self.win)
             return
         step = self.axis["steps"][i]
-        text = simpledialog.askstring("备注标签", "备注（显示在悬浮栏上，留空删除）：",
+        text = simpledialog.askstring(T("备注标签"), T("备注（显示在悬浮栏上，留空删除）："),
                                       initialvalue=step.get("note", ""), parent=self.win)
         if text is None:
             return
@@ -2383,7 +2401,7 @@ class Editor:
         """把选中的一段连续技能分成一组并加标签；只选中一个已分组的技能时，修改这组的标签。"""
         rng = self.sel_range()
         if rng is None:
-            messagebox.showinfo("分组", "先点选第一个技能，再按住 Shift 点最后一个技能，选中一段。", parent=self.win)
+            messagebox.showinfo(T("分组"), T("先点选第一个技能，再按住 Shift 点最后一个技能，选中一段。"), parent=self.win)
             return
         steps = self.axis["steps"]
         a, b = rng
@@ -2392,7 +2410,7 @@ class Editor:
             a, b, old = run
         else:
             old = ""
-        label = simpledialog.askstring("分组标签", f"第 {a + 1}~{b + 1} 步的组标签（显示在悬浮栏上）：",
+        label = simpledialog.askstring(T("分组标签"), T("第 {0}~{1} 步的组标签（显示在悬浮栏上）：", a + 1, b + 1),
                                        initialvalue=old, parent=self.win)
         if label is None:
             return
@@ -2420,7 +2438,7 @@ class Editor:
         """把选中的攻击步骤的次数改成“次数”框里的值。"""
         i = self.selected()
         if i is None or not rot.is_attack(self.axis["steps"][i]):
-            messagebox.showinfo("改攻击次数", "先在技能轴里点选一个轻击/重击/跳跃攻击步骤，\n再在“次数”框里填好次数",
+            messagebox.showinfo(T("改攻击次数"), T("先在技能轴里点选一个轻击/重击/跳跃攻击步骤，\n再在“次数”框里填好次数"),
                                 parent=self.win)
             return
         self.axis["steps"][i]["count"] = self._atk_count()
@@ -2434,7 +2452,7 @@ class Editor:
 
         left = ttk.Frame(tab)
         left.pack(side="left", fill="y")
-        ttk.Label(left, text="干员列表").pack(anchor="w")
+        ttk.Label(left, text=T("干员列表")).pack(anchor="w")
         style = ttk.Style(self.win)
         style.configure("Ops.Treeview", rowheight=px(40))
         lf = ttk.Frame(left)
@@ -2447,7 +2465,7 @@ class Editor:
         self.op_list.config(yscrollcommand=vsb.set)
         for k, o in enumerate(ops):
             self.op_list.insert("", "end", iid=str(k), image=self._avatar(o, px(34)),
-                                text="  " + o["name"] + ("（双形态）" if o.get("dual") else ""))
+                                text="  " + o["name"] + (T("（双形态）") if o.get("dual") else ""))
         if ops:
             self.op_i = min(self.op_i, len(ops) - 1)
             self.op_list.selection_set(str(self.op_i))
@@ -2455,19 +2473,19 @@ class Editor:
         self.op_list.bind("<<TreeviewSelect>>", self._op_selected)
         row = self.op_row = ttk.Frame(left)
         row.pack(fill="x", pady=4)
-        ttk.Button(row, text="新增干员", command=self.add_operator).pack(side="left")
-        ttk.Button(row, text="删除", command=self.delete_operator).pack(side="left", padx=4)
-        self.op_save_btn = ttk.Button(left, text="保存干员库", style="Accent.TButton", command=self.save_operators)
+        ttk.Button(row, text=T("新增干员"), command=self.add_operator).pack(side="left")
+        ttk.Button(row, text=T("删除"), command=self.delete_operator).pack(side="left", padx=4)
+        self.op_save_btn = ttk.Button(left, text=T("保存干员库"), style="Accent.TButton", command=self.save_operators)
         self.op_save_btn.pack(fill="x", pady=(6, 0))
         self.op_saved = ttk.Label(left, text="", foreground="#7bd88f")
         self.op_saved.pack(anchor="w")
-        atk = ttk.LabelFrame(left, text="// 攻击图标（所有干员通用）", padding=4)
+        atk = ttk.LabelFrame(left, text=T("// 攻击图标（所有干员通用）"), padding=4)
         atk.pack(fill="x", pady=(8, 0))
         for k, t in enumerate(rot.ATTACK_TYPES):
             self._img_button(atk, self.cfg["attack_icons"].get(t, ""), rot.ATTACK_NAMES[t], TYPE_COLORS[t],
-                             f"上传{rot.ATTACK_NAMES[t]}", lambda t=t: self.upload_attack(t)).grid(row=0, column=k, padx=2)
+                             T("上传{0}", rot.ATTACK_NAMES[t]), lambda t=t: self.upload_attack(t)).grid(row=0, column=k, padx=2)
 
-        self.op_right = ttk.LabelFrame(tab, text="// 干员资料", padding=10)
+        self.op_right = ttk.LabelFrame(tab, text=T("// 干员资料"), padding=10)
         self.op_right.pack(side="left", fill="both", expand=True, padx=(10, 0))
         self.op_layout = None
         self.refresh_op_detail()
@@ -2479,7 +2497,7 @@ class Editor:
             for w in right.winfo_children():
                 w.destroy()
             self.op_layout = None
-            ttk.Label(right, text="还没有干员，点左下「新增干员」开始。").pack()
+            ttk.Label(right, text=T("还没有干员，点左下「新增干员」开始。")).pack()
             return
         o = ops[self.op_i]
         forms = (1, 2) if o.get("dual") else (1,)
@@ -2489,25 +2507,25 @@ class Editor:
             self.op_layout = forms
             r0 = ttk.Frame(right)
             r0.grid(row=0, column=0, columnspan=3, sticky="w")
-            ttk.Label(r0, text="名字：").pack(side="left")
+            ttk.Label(r0, text=T("名字：")).pack(side="left")
             self.op_name = tk.StringVar()
             e = ttk.Entry(r0, textvariable=self.op_name, width=16)
             e.pack(side="left")
             e.bind("<FocusOut>", lambda ev: self._apply_op_name())
             e.bind("<Return>", lambda ev: self._apply_op_name())
             self.op_dual = tk.BooleanVar()
-            ttk.Checkbutton(r0, text="双形态（有两套技能组）", variable=self.op_dual,
+            ttk.Checkbutton(r0, text=T("双形态（有两套技能组）"), variable=self.op_dual,
                             command=self._toggle_dual).pack(side="left", padx=12)
             self.op_btns = {}
-            self.op_btns["avatar"] = self._img_button(right, "", "", (90, 90, 100), "上传头像",
+            self.op_btns["avatar"] = self._img_button(right, "", "", (90, 90, 100), T("上传头像"),
                                                       lambda: self.upload("avatar", 1))
             self.op_btns["avatar"].grid(row=1, column=0, pady=8, sticky="w")
             for f in forms:
-                ttk.Label(right, text=("形态一技能" if len(forms) > 1 else "技能") if f == 1 else "形态二技能"
+                ttk.Label(right, text=(T("形态一技能") if len(forms) > 1 else T("技能")) if f == 1 else T("形态二技能")
                           ).grid(row=2, column=f - 1, sticky="w")
                 for j, t in enumerate(rot.SKILL_TYPES):
                     b = self._img_button(right, "", rot.SKILL_NAMES[t], TYPE_COLORS[t],
-                                         f"上传{rot.SKILL_NAMES[t]}", lambda t=t, f=f: self.upload(t, f))
+                                         T("上传{0}", rot.SKILL_NAMES[t]), lambda t=t, f=f: self.upload(t, f))
                     b.grid(row=3 + j, column=f - 1, padx=(0, 8), pady=2, sticky="w")
                     self.op_btns[(f, t)] = b
         self.op_name.set(o["name"])
@@ -2524,13 +2542,13 @@ class Editor:
         o = self.cfg["operators"][k]
         if self.op_list.exists(str(k)):
             self.op_list.item(str(k), image=self._avatar(o, px(34)),
-                              text="  " + o["name"] + ("（双形态）" if o.get("dual") else ""))
+                              text="  " + o["name"] + (T("（双形态）") if o.get("dual") else ""))
 
     def save_operators(self):
         """单独保存干员库，立即生效（技能轴的改动仍需点下方的保存）。"""
         self._apply_op_name(rebuild=False)
         self.ov.save_operators(self.cfg["operators"], self.cfg["attack_icons"])
-        self.op_saved.config(text=f"已保存（{time.strftime('%H:%M:%S')}）")
+        self.op_saved.config(text=T("已保存（{0}）", time.strftime('%H:%M:%S')))
 
     def _op_selected(self, e):
         sel = self.op_list.selection()
@@ -2558,7 +2576,7 @@ class Editor:
         self.refresh_op_detail()
 
     def add_operator(self):
-        name = simpledialog.askstring("新增干员", "干员名字：", parent=self.win)
+        name = simpledialog.askstring(T("新增干员"), T("干员名字："), parent=self.win)
         if not name or not name.strip():
             return
         self._apply_op_name(rebuild=False)
@@ -2572,10 +2590,10 @@ class Editor:
             return
         o = ops[self.op_i]
         used = [r["name"] for r in self.cfg["rotations"] if o["id"] in r["team"]]
-        msg = f"确定删除干员「{o['name']}」？"
+        msg = T("确定删除干员「{0}」？", o['name'])
         if used:
-            msg += "\n以下技能轴里的这个位置会变成空位：" + "、".join(used)
-        if not messagebox.askyesno("删除干员", msg, parent=self.win):
+            msg += T("\n以下技能轴里的这个位置会变成空位：") + T("、").join(used)
+        if not messagebox.askyesno(T("删除干员"), msg, parent=self.win):
             return
         for r in self.cfg["rotations"]:
             r["team"] = [None if t == o["id"] else t for t in r["team"]]
@@ -2584,8 +2602,8 @@ class Editor:
         self.build_op_tab()
 
     def _pick_image(self):
-        return filedialog.askopenfilename(parent=self.win, title="选择图片",
-                                          filetypes=[("图片", "*.png *.jpg *.jpeg *.webp *.bmp *.gif")])
+        return filedialog.askopenfilename(parent=self.win, title=T("选择图片"),
+                                          filetypes=[(T("图片"), "*.png *.jpg *.jpeg *.webp *.bmp *.gif")])
 
     def _copy_asset(self, path, name):
         os.makedirs(os.path.join(data_dir(), "assets"), exist_ok=True)
@@ -2644,12 +2662,12 @@ class UpdateDialog:
     def __init__(self, ov, info):
         self.ov, self.info = ov, info
         self.win = tk.Toplevel(ov.root)
-        self.win.title("发现新版本")
+        self.win.title(T("发现新版本"))
         self.win.attributes("-topmost", True)
         self.win.resizable(False, False)
         self.win.protocol("WM_DELETE_WINDOW", self.later)
         fade_in(self.win)
-        GameHeader(self.win, "发现新版本", "UPDATE AVAILABLE  //  CHANGELOG").pack(fill="x")
+        GameHeader(self.win, T("发现新版本"), "UPDATE AVAILABLE  //  CHANGELOG").pack(fill="x")
         f = ttk.Frame(self.win, padding=(14, 8, 14, 12))
         f.pack(fill="both", expand=True)
         row = ttk.Frame(f)
@@ -2659,16 +2677,16 @@ class UpdateDialog:
         ttk.Label(row, text=f"v{info['version']}", foreground=ACCENT, font=(FONT, -px(20), "bold")).pack(side="left")
         if info.get("title") and info["title"].lstrip("vV") != info["version"]:
             ttk.Label(f, text=info["title"], font=(FONT, -px(14), "bold")).pack(anchor="w", pady=(4, 0))
-        game_section(f, "更新内容").pack(fill="x", pady=(10, 4))
+        game_section(f, T("更新内容")).pack(fill="x", pady=(10, 4))
         box = tk.Text(f, width=56, height=12, wrap="word", bg="#121317", fg=TEXT, relief="flat", bd=0,
                       font=(FONT, -px(13)), padx=px(10), pady=px(8), highlightthickness=1,
                       highlightbackground=LINE, insertbackground=TEXT)
-        box.insert("1.0", self._pretty(info.get("notes") or "（这个版本没有写更新说明）"))
+        box.insert("1.0", self._pretty(info.get("notes") or T("（这个版本没有写更新说明）")))
         box.config(state="disabled")
         box.pack(fill="both", expand=True)
         size = info.get("size") or 0
-        ttk.Label(f, text="只会替换程序文件，你的技能轴、干员库和图片（data 文件夹）不会被改动。"
-                          + (f"  更新包 {size / 1024 / 1024:.1f} MB" if size else ""),
+        ttk.Label(f, text=T("只会替换程序文件，你的技能轴、干员库和图片（data 文件夹）不会被改动。")
+                          + (T("  更新包 {0:.1f} MB", size / 1024 / 1024) if size else ""),
                   foreground=SUBTEXT, wraplength=px(460), justify="left").pack(anchor="w", pady=(8, 0))
         self.bar = tk.Canvas(f, height=px(34), bg=PANEL, highlightthickness=0)
         self.bar.pack(fill="x", pady=(8, 0))
@@ -2677,11 +2695,11 @@ class UpdateDialog:
         game_footer(f).pack(fill="x", pady=(6, 0))
         b = ttk.Frame(f)
         b.pack(fill="x", pady=(6, 0))
-        self.skip_btn = ttk.Button(b, text="跳过这个版本", command=self.skip)
+        self.skip_btn = ttk.Button(b, text=T("跳过这个版本"), command=self.skip)
         self.skip_btn.pack(side="left")
-        self.go_btn = ttk.Button(b, text="立即更新", style="Accent.TButton", command=self.start)
+        self.go_btn = ttk.Button(b, text=T("立即更新"), style="Accent.TButton", command=self.start)
         self.go_btn.pack(side="right")
-        self.later_btn = ttk.Button(b, text="以后再说", command=self.later)
+        self.later_btn = ttk.Button(b, text=T("以后再说"), command=self.later)
         self.later_btn.pack(side="right", padx=6)
         self.busy = False
         self.draw_bar()
@@ -2738,7 +2756,7 @@ class UpdateDialog:
         self.busy = True
         for w in (self.go_btn, self.later_btn, self.skip_btn):
             w.config(state="disabled")
-        self.progress, self.status = 0.0, "正在下载…"
+        self.progress, self.status = 0.0, T("正在下载…")
         self.draw_bar()
         state = {"done": 0, "total": self.info.get("size") or 0}
 
@@ -2746,7 +2764,7 @@ class UpdateDialog:
             try:
                 blob = updater.download(self.info["url"],
                                         progress=lambda d, t: state.update(done=d, total=t or state["total"]))
-                state["status"] = "正在安装…"
+                state["status"] = T("正在安装…")
                 state["n"] = updater.apply_update(blob)
             except Exception as e:
                 state["error"] = e
@@ -2767,20 +2785,19 @@ class UpdateDialog:
             if not th.is_alive():
                 if "error" in state:
                     self.busy = False
-                    self.status = "更新失败"
+                    self.status = T("更新失败")
                     self.progress = None
                     self.draw_bar()
                     for w in (self.go_btn, self.later_btn, self.skip_btn):
                         w.config(state="normal")
-                    messagebox.showerror("更新失败", f"{state['error']}\n\n可以稍后再试，或者去 GitHub 页面手动下载：\n"
-                                                     f"{self.info.get('page', '')}", parent=self.win)
+                    messagebox.showerror(T("更新失败"), T("{0}\n\n可以稍后再试，或者去 GitHub 页面手动下载：\n{1}", state['error'], self.info.get('page', '')), parent=self.win)
                     return
-                self.progress, self.status = 1.0, "更新完成，正在重启…"
+                self.progress, self.status = 1.0, T("更新完成，正在重启…")
                 self.draw_bar()
                 self.win.after(800, self.ov.restart_after_update)
                 return
             self.status = self.status if state.get("status") else (
-                f"正在下载… {state['done'] / 1024 / 1024:.1f} MB" if state["done"] else "正在下载…")
+                T("正在下载… {0:.1f} MB", state['done'] / 1024 / 1024) if state["done"] else T("正在下载…"))
             self.draw_bar()
             self.win.after(FRAME_MS * 3, poll)
         poll()
@@ -2907,12 +2924,12 @@ class Tutorial:
         self.i = 0
         self.steps = self._steps()
         self.win = tk.Toplevel(ov.root)
-        self.win.title("新手教程")
+        self.win.title(T("新手教程"))
         self.win.attributes("-topmost", True)
         self.win.resizable(False, False)
         self.win.protocol("WM_DELETE_WINDOW", lambda: self.close(False))
         fade_in(self.win)
-        GameHeader(self.win, "新手教程", "TUTORIAL  //  STEP BY STEP").pack(fill="x")
+        GameHeader(self.win, T("新手教程"), "TUTORIAL  //  STEP BY STEP").pack(fill="x")
         f = ttk.Frame(self.win, padding=(14, 6, 14, 10))
         f.pack(fill="both", expand=True)
         self.prog = tk.Canvas(f, height=px(14), bg=PANEL, highlightthickness=0, width=px(420))
@@ -2926,10 +2943,10 @@ class Tutorial:
         game_footer(f).pack(fill="x", pady=(10, 0))
         b = ttk.Frame(f)
         b.pack(fill="x", pady=(6, 0))
-        ttk.Button(b, text="跳过教程", command=lambda: self.close(False)).pack(side="left")
-        self.next_btn = ttk.Button(b, text="下一步", style="Accent.TButton", command=self.next)
+        ttk.Button(b, text=T("跳过教程"), command=lambda: self.close(False)).pack(side="left")
+        self.next_btn = ttk.Button(b, text=T("下一步"), style="Accent.TButton", command=self.next)
         self.next_btn.pack(side="right")
-        self.prev_btn = ttk.Button(b, text="上一步", command=self.prev)
+        self.prev_btn = ttk.Button(b, text=T("上一步"), command=self.prev)
         self.prev_btn.pack(side="right", padx=6)
         self.hl = Highlight(ov.root)
         self.done_at = None
@@ -2998,113 +3015,105 @@ class Tutorial:
 
     def _steps(self):
         ov = self.ov
-        k = lambda name: ov.key_name(name) or "未设置"
+        k = lambda name: ov.key_name(name) or T("未设置")
         slots = lambda: "/".join(s["name"] for s in ov.kb["slots"])
         return [
-            dict(title="欢迎使用终末地排轴工具",
-                 text="这是一个悬浮在游戏上方的技能轴提示条：你事先排好一套技能顺序，"
+            dict(title=T("欢迎使用终末地排轴工具"),
+                 text=T("这是一个悬浮在游戏上方的技能轴提示条：你事先排好一套技能顺序，"
                       "打游戏时它会告诉你下一个该放什么，你按对了键就自动跳到下一个。\n\n"
                       "程序只监听键盘和鼠标按键，不读取、不修改游戏。\n\n"
                       "接下来大约 3 分钟，带你从添加干员到实际用起来走一遍。可以随时点「跳过教程」，"
-                      "之后在右键菜单或工具栏「教程」里重新打开。",
+                      "之后在右键菜单或工具栏「教程」里重新打开。"),
                  target=lambda: self._bar()),
-            dict(title="悬浮条和工具栏",
-                 text="黄框里就是悬浮条。最上面一排是工具栏：\n"
+            dict(title=T("悬浮条和工具栏"),
+                 text=T("黄框里就是悬浮条。最上面一排是工具栏：\n"
                       "· 按住悬浮条空白处拖动可以移动位置\n"
                       "· 拖右下角的斜线可以改大小（高度决定图标大小，宽度决定能看到几个技能）\n"
                       "· 按住 Ctrl 滚动鼠标滚轮可以整体缩放\n"
                       "· 「自动拉伸并居中」：一键铺满当前屏幕宽度并居中\n"
-                      "· 右键悬浮条也能打开同样的菜单",
+                      "· 右键悬浮条也能打开同样的菜单"),
                  target=self._toolbar, enter=self._unlock),
-            dict(title="第一步：打开排轴工具",
-                 text="所有的排轴都在「排轴工具」窗口里完成。",
-                 task="点一下工具栏上的「编辑」", wait=lambda: ov.editor is not None,
+            dict(title=T("第一步：打开排轴工具"),
+                 text=T("所有的排轴都在「排轴工具」窗口里完成。"),
+                 task=T("点一下工具栏上的「编辑」"), wait=lambda: ov.editor is not None,
                  target=lambda: self._btn("edit"), enter=self._unlock, auto=lambda: ov.open_editor()),
-            dict(title="干员库：先准备干员",
-                 text="排轴前要先有干员。切到「干员库」页：\n"
+            dict(title=T("干员库：先准备干员"),
+                 text=T("排轴前要先有干员。切到「干员库」页：\n"
                       "· 「新增干员」：添加一个干员，名字自己填\n"
                       "· 「删除」：删掉左边列表里选中的干员\n"
-                      "· 左边列表里点一个干员，就能在右边改他的资料",
+                      "· 左边列表里点一个干员，就能在右边改他的资料"),
                  target=lambda: self._ed("op_row"), enter=lambda: self._editor(1)),
-            dict(title="干员资料：头像和技能图",
-                 text="右边是选中干员的资料：\n"
+            dict(title=T("干员资料：头像和技能图"),
+                 text=T("右边是选中干员的资料：\n"
                       "· 点头像格可以上传头像图片\n"
                       "· 战技、连携技、终结技各点一下上传对应的技能图标\n"
                       "· 勾上「双形态」可以再给第二种形态配一套技能（同样的按键）\n"
-                      "图片支持 png / jpg，透明背景也可以。",
+                      "图片支持 png / jpg，透明背景也可以。"),
                  target=lambda: self._ed("op_right"), enter=lambda: self._editor(1)),
-            dict(title="记得保存干员库",
-                 text="改完干员资料后点「保存干员库」，干员库就单独保存好了，"
-                      "不用等排完轴再保存，以后所有技能轴都能用这些干员。",
+            dict(title=T("记得保存干员库"),
+                 text=T("改完干员资料后点「保存干员库」，干员库就单独保存好了，"
+                      "不用等排完轴再保存，以后所有技能轴都能用这些干员。"),
                  target=lambda: self._ed("op_save_btn"), enter=lambda: self._editor(1)),
-            dict(title="组队：选 4 个干员",
-                 text="回到「技能轴」页。左边 4 行是队伍的 1~4 号位，顺序要和游戏里的队伍顺序一致。\n"
-                      "· 点某一行的头像，从弹出的列表里选干员\n"
-                      f"· 按键规则：战技 = 点按该号位的键（{slots()}）；终结技 = 长按同一个键，或 Alt+该键；"
-                      f"连携技 = {ov.kb['combo']['name']}（所有干员一样）",
+            dict(title=T("组队：选 4 个干员"),
+                 text=T("回到「技能轴」页。左边 4 行是队伍的 1~4 号位，顺序要和游戏里的队伍顺序一致。\n· 点某一行的头像，从弹出的列表里选干员\n· 按键规则：战技 = 点按该号位的键（{0}）；终结技 = 长按同一个键，或 Alt+该键；连携技 = {1}（所有干员一样）", slots(), ov.kb['combo']['name']),
                  target=lambda: self._ed("team_body"), enter=lambda: self._editor(0)),
-            dict(title="把技能加进技能轴",
-                 text="每行头像右边是这个干员的战技、连携技、终结技图标。点一下，这个技能就加到下面的技能轴里：\n"
+            dict(title=T("把技能加进技能轴"),
+                 text=T("每行头像右边是这个干员的战技、连携技、终结技图标。点一下，这个技能就加到下面的技能轴里：\n"
                       "· 技能轴里选中了某个技能时，新技能插在它后面\n"
                       "· 没选中时加到最后\n"
-                      "按游戏里的出手顺序依次点就行。",
+                      "按游戏里的出手顺序依次点就行。"),
                  target=lambda: self._ed("team_body"), enter=lambda: self._editor(0)),
-            dict(title="攻击提示（轻击 / 重击 / 跳跃攻击）",
-                 text="这一排可以往技能轴里插入「攻击提示」，比如“先普攻 3 下再放战技”。\n"
+            dict(title=T("攻击提示（轻击 / 重击 / 跳跃攻击）"),
+                 text=T("这一排可以往技能轴里插入「攻击提示」，比如“先普攻 3 下再放战技”。\n"
                       "先在「次数」里填好次数，再点要加的攻击。\n"
-                      "攻击提示只是提醒，不检测按键：你按下后面那个技能的键时，会自动跳过它。",
+                      "攻击提示只是提醒，不检测按键：你按下后面那个技能的键时，会自动跳过它。"),
                  target=lambda: self._ed("atk_frame"), enter=lambda: self._editor(0)),
-            dict(title="技能轴：调整顺序、备注、分组",
-                 text="下面这条就是排好的技能轴，从左往右依次释放：\n"
+            dict(title=T("技能轴：调整顺序、备注、分组"),
+                 text=T("下面这条就是排好的技能轴，从左往右依次释放：\n"
                       "· 拖动图标调整顺序；滚轮左右滚动\n"
                       "· 双击一个技能可以加「备注」，比如“等破防”，会以黄色标签显示在悬浮条上\n"
                       "· 点第一个技能，再按住 Shift 点最后一个，选中一段后点「分组 / 组标签」，悬浮条上会用括线把这一段框起来\n"
-                      "· 选中后按 Delete 删除",
+                      "· 选中后按 Delete 删除"),
                  target=lambda: self._ed("strip"), enter=lambda: self._editor(0)),
-            dict(title="多套技能轴",
-                 text="可以排好几套轴（比如不同队伍、不同 Boss）。这一排可以新建、复制、改名、删除。\n"
-                      "打游戏时在悬浮条的「切换轴」里切换。",
+            dict(title=T("多套技能轴"),
+                 text=T("可以排好几套轴（比如不同队伍、不同 Boss）。这一排可以新建、复制、改名、删除。\n"
+                      "打游戏时在悬浮条的「切换轴」里切换。"),
                  target=lambda: self._ed("axis_top"), enter=lambda: self._editor(0)),
-            dict(title="保存并使用",
-                 text="排好后点「保存并使用当前技能轴」，窗口会关闭，悬浮条马上换成这套轴。\n"
-                      "点「取消」则放弃这次所有改动。",
-                 task="点「保存并使用当前技能轴」（直接点下一步也会帮你保存）", wait=lambda: ov.editor is None,
+            dict(title=T("保存并使用"),
+                 text=T("排好后点「保存并使用当前技能轴」，窗口会关闭，悬浮条马上换成这套轴。\n"
+                      "点「取消」则放弃这次所有改动。"),
+                 task=T("点「保存并使用当前技能轴」（直接点下一步也会帮你保存）"), wait=lambda: ov.editor is None,
                  target=lambda: self._ed("save_btn"), enter=lambda: self._editor(None),
                  auto=lambda: ov.editor and ov.editor.save()),
-            dict(title="按键绑定",
-                 text="工具栏「按键」里可以改所有按键：\n"
-                      "· 4 个号位的技能键、连携技键（可以绑鼠标侧键、中键）\n"
-                      f"· 开始 {k('start')}、重新开始 {k('restart')}、暂停 {k('pause')}、后退一步 {k('back')}\n"
-                      "点按钮后按下想要的键即可，Esc 取消。",
+            dict(title=T("按键绑定"),
+                 text=T("工具栏「按键」里可以改所有按键：\n· 4 个号位的技能键、连携技键（可以绑鼠标侧键、中键）\n· 开始 {0}、重新开始 {1}、暂停 {2}、后退一步 {3}\n点按钮后按下想要的键即可，Esc 取消。", k('start'), k('restart'), k('pause'), k('back')),
                  target=lambda: self._btn("keys"), enter=self._unlock),
-            dict(title="外观",
-                 text="工具栏「外观」里有三个滑条：\n"
+            dict(title=T("外观"),
+                 text=T("工具栏「外观」里有三个滑条：\n"
                       "· 背景透明度：0 = 只剩图标和文字\n"
                       "· 图标和文字透明度\n"
                       "· 后面技能的淡出程度\n"
-                      "拖动时悬浮条会实时变化。",
+                      "拖动时悬浮条会实时变化。"),
                  target=lambda: self._btn("look"), enter=self._unlock),
-            dict(title="怎么看悬浮条",
-                 text="· 黄框框住的是现在该放的技能，它总在中间；放完的技能往左滑走并淡出\n"
+            dict(title=T("怎么看悬浮条"),
+                 text=T("· 黄框框住的是现在该放的技能，它总在中间；放完的技能往左滑走并淡出\n"
                       "· 上面一行是战技 / 终结技 / 攻击提示，下面一行是连携技\n"
                       "· 技能下面的小牌子是要按的键；当前技能的牌子是黄色\n"
                       "· 按对了：黄色菱形扩散；放出终结技：黄色光条扫过；按错了：框变红并抖动，状态栏显示“按错了”\n"
-                      "· 长按终结技时，框外会有一圈蓄力进度",
+                      "· 长按终结技时，框外会有一圈蓄力进度"),
                  target=lambda: self._bar(True), enter=self._unlock),
-            dict(title="试一试：开始技能轴",
-                 text=f"程序打开时是暂停的。按 {k('start')} 开始；"
-                      f"{k('restart')} 回到第一个技能重新开始；{k('pause')} 暂停 / 继续；{k('back')} 后退一步。\n\n"
-                      "这些键在游戏里也能用，不用切出游戏。",
-                 task=f"现在按 {k('start')}，再按一下黄框技能对应的键", wait=self._advanced,
+            dict(title=T("试一试：开始技能轴"),
+                 text=T("程序打开时是暂停的。按 {0} 开始；{1} 回到第一个技能重新开始；{2} 暂停 / 继续；{3} 后退一步。\n\n这些键在游戏里也能用，不用切出游戏。", k('start'), k('restart'), k('pause'), k('back')),
+                 task=T("现在按 {0}，再按一下黄框技能对应的键", k('start')), wait=self._advanced,
                  target=lambda: self._bar(True), enter=lambda: (self._unlock(), ov.editor and ov.editor.save(), self._start_pos())),
-            dict(title="锁定悬浮条",
-                 text="调整好位置后点右上角「锁定」：工具栏会隐藏，悬浮条不能再被拖动或误点，"
-                      "但技能按键和开始 / 暂停等键照常有效。再点一次就解锁。",
+            dict(title=T("锁定悬浮条"),
+                 text=T("调整好位置后点右上角「锁定」：工具栏会隐藏，悬浮条不能再被拖动或误点，"
+                      "但技能按键和开始 / 暂停等键照常有效。再点一次就解锁。"),
                  target=lambda: self._btn("lock"), enter=self._unlock),
-            dict(title="完成！",
-                 text="最后一点：如果游戏是以管理员身份运行的，本程序也要以管理员运行才能收到按键"
+            dict(title=T("完成！"),
+                 text=T("最后一点：如果游戏是以管理员身份运行的，本程序也要以管理员运行才能收到按键"
                       "（程序默认会自动请求管理员权限；没有的话状态栏会提示，点「管理员重启」即可）。\n\n"
-                      "想再看一遍教程：右键悬浮条 →「新手教程」，或工具栏「教程」。祝你排轴顺利！",
+                      "想再看一遍教程：右键悬浮条 →「新手教程」，或工具栏「教程」。祝你排轴顺利！"),
                  target=lambda: self._bar()),
         ]
 
@@ -3121,7 +3130,7 @@ class Tutorial:
         self.title.config(text=st["title"])
         self.body.config(text=st["text"])
         self.prev_btn.config(state="normal" if self.i else "disabled")
-        self.next_btn.config(text="完成" if self.i == len(self.steps) - 1 else "下一步")
+        self.next_btn.config(text=T("完成") if self.i == len(self.steps) - 1 else T("下一步"))
         self.draw_progress()
         self.win.after(120, self.place)
         self.win.after(350, self._raise)  # 刚打开的排轴窗口别把教程盖住
@@ -3185,7 +3194,7 @@ class Tutorial:
         fill = "#1f3a26" if done else "#3a3210"
         edge = "#7bd88f" if done else ACCENT
         c.create_polygon(sk, 1, W - 1, 1, W - 1 - sk, h, 1, h, fill=fill, outline=edge)
-        mark = "✓ 完成" if done else "试试看"
+        mark = T("✓ 完成") if done else T("试试看")
         f = (FONT, -px(12), "bold")
         c.create_text(sk + px(8), h / 2, anchor="w", text=mark, fill=edge, font=f)
         c.create_text(sk + px(70), h / 2, anchor="w", text=st["task"], fill="#ffffff", font=(FONT, -px(13)))
@@ -3251,6 +3260,54 @@ def relaunch_as_admin():
     return ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, args, None, 1) > 32
 
 
+LANGUAGES = [("zh", "简体中文"), ("en", "English")]
+
+
+def choose_language():
+    """第一次启动：选择界面语言（之后可以在右键菜单「语言 / Language」里改）。返回 "zh" / "en"。"""
+    root = tk.Tk()
+    root.title("语言 / Language")
+    global UI_SCALE
+    try:
+        UI_SCALE = max(1.0, root.winfo_fpixels("1i") / 96.0)
+    except tk.TclError:
+        UI_SCALE = 1.0
+    root.configure(bg=PANEL)
+    apply_theme(root)
+    install_hover_anim(root)
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        if sys.platform == "win32" and os.path.exists(os.path.join(here, "app.ico")):
+            root.iconbitmap(default=os.path.join(here, "app.ico"))
+    except Exception:
+        pass
+    root.resizable(False, False)
+    root.attributes("-topmost", True)
+    fade_in(root)
+    GameHeader(root, "语言 / Language", "SELECT LANGUAGE").pack(fill="x")
+    f = ttk.Frame(root, padding=(px(20), px(12), px(20), px(16)))
+    f.pack(fill="both", expand=True)
+    ttk.Label(f, text="请选择界面语言\nPlease choose a language", justify="center",
+              font=(FONT, -px(15))).pack(pady=(0, px(12)))
+    picked = {"lang": "zh"}
+
+    def pick(code):
+        picked["lang"] = code
+        root.destroy()
+
+    for code, name in LANGUAGES:
+        ttk.Button(f, text=name, style="Key.TButton", width=22, command=lambda c=code: pick(c)).pack(fill="x", pady=3)
+    ttk.Label(f, text="之后可以在右键菜单「语言 / Language」里修改\nYou can change it later in the right-click menu",
+              foreground=SUBTEXT, justify="center", font=(FONT, -px(11))).pack(pady=(px(12), 0))
+    game_footer(f).pack(fill="x", pady=(px(8), 0))
+    root.update_idletasks()
+    w, h = root.winfo_reqwidth(), root.winfo_reqheight()
+    root.geometry(f"+{(root.winfo_screenwidth() - w) // 2}+{(root.winfo_screenheight() - h) // 3}")
+    root.protocol("WM_DELETE_WINDOW", lambda: pick("zh"))
+    root.mainloop()
+    return picked["lang"]
+
+
 def precise_timer():
     """Windows 默认计时器精度约 15.6 毫秒，调成 1 毫秒，动画才能稳定 60 帧。"""
     if sys.platform == "win32":
@@ -3274,6 +3331,17 @@ def main():
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except Exception:
             pass
+    cfg = rot.load_config()
+    lang = cfg["settings"].get("lang")
+    if lang not in ("zh", "en"):  # 第一次启动：先选语言
+        lang = choose_language()
+        cfg["settings"]["lang"] = lang
+        if lang == "en":
+            for r in cfg["rotations"]:
+                if r.get("name") == "默认轴" and not r.get("steps"):
+                    r["name"] = "Default rotation"
+        rot.save_config(cfg)
+    i18n.set_lang(lang)
     Overlay().run()
 
 

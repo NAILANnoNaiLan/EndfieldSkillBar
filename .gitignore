@@ -1,0 +1,17 @@
+# 用户数据（配置、上传的图片、从 wiki 下载的图标）——永远不上传
+data/
+config*.json
+# 打包产物
+release/
+build/
+dist/
+*.zip
+launcher/*.exe
+launcher/*.o
+# 其他
+__pycache__/
+*.pyc
+*.old
+*.new
+*.spec
+release_out/

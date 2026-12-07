@@ -13,8 +13,7 @@
 
 ## 说明
 
-本项目是玩家自制的工具，和游戏官方没有关系。技能图标、头像等图片需要使用者自己准备并上传，仓库里不包含任何游戏素材。
-
+本项目是玩家自制的工具，和游戏官方没有关系。
 ---
 
 <a id="english"></a>
@@ -31,4 +30,4 @@ Build your own skill rotations and show them in game through an overlay that tel
 
 ## Disclaimer
 
-This is a fan-made tool and is not affiliated with the game's developer or publisher. Skill icons, avatars and other images must be prepared and uploaded by the user, and this repository contains no game assets.
+This is a fan-made tool and is not affiliated with the game's developer or publisher.

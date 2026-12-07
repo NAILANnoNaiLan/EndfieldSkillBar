@@ -25,7 +25,7 @@ UA = "EndfieldSkillBar-updater"
 
 def parse_version(v):
     """'v1.18.0' / '1.18' -> (1, 18, 0)；不认识的返回 None。"""
-    m = re.match(r"^\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?", str(v or ""))
+    m = re.match(r"^\s*[vV]?\.?\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?", str(v or ""))
     if not m:
         return None
     return tuple(int(x or 0) for x in m.groups())

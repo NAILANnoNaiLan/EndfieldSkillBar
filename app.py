@@ -3330,6 +3330,10 @@ def precise_timer():
 
 def main():
     precise_timer()
+    if "--reset" in sys.argv:  # Reset.bat：回到第一次启动的状态（只清这几个标记，干员/技能轴/图片/按键都保留）
+        cfg = rot.load_config()
+        cfg["settings"].update(lang="", tutorial_done=False, skip_version="")
+        rot.save_config(cfg)
     # 游戏以管理员身份运行时，普通权限的程序在游戏窗口里收不到按键（Windows 的权限隔离），
     # 所以默认自动申请管理员权限；拒绝了也照常启动（只是游戏里可能收不到按键）。
     if sys.platform == "win32" and "--no-admin" not in sys.argv and not is_admin():

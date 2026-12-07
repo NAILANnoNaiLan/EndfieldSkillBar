@@ -59,6 +59,25 @@ def key_label(name):
     return T(name) if name in ("侧键1", "侧键2", "中键") else name
 
 
+def op_label(name):
+    """干员名显示用：英文界面下把官方中文名换成官方英文名（配置里存的仍是用户填的名字）。"""
+    import i18n
+    return OP_NAMES_EN.get(name, name) if i18n.LANG == "en" else name
+
+
+OP_NAMES_EN = {
+    "管理员": "Endministrator", "管理员·男": "Endministrator (M)", "管理员·女": "Endministrator (F)",
+    "余烬": "Ember", "洁尔佩塔": "Gilberta", "黎风": "Lifeng", "莱万汀": "Laevatain", "伊冯": "Yvonne",
+    "艾尔黛拉": "Ardelia", "别礼": "Last Rite", "骏卫": "Pogranichnik", "佩丽卡": "Perlica",
+    "陈千语": "Chen Qianyu", "狼卫": "Wulfgard", "大潘": "Da Pan", "艾维文娜": "Avywenna", "赛希": "Xaihi",
+    "昼雪": "Snowshine", "弧光": "Arclight", "阿列什": "Alesh", "安塔尔": "Antal", "萤石": "Fluorite",
+    "埃特拉": "Estella", "卡契尔": "Catcher", "秋栗": "Akekuri", "洛茜": "Rossi", "汤汤": "Tangtang",
+    "庄方宜": "Zhuang Fangyi", "卡缪": "Camille", "弭弗": "Mi Fu", "梨诺": "Liino", "诀": "Arcane",
+    "决": "Arcane", "噗切娜": "Purrchena", "提弗洛斯": "Typhoeus", "明河": "Argent Flow", "祀": "Si",
+    "小刻": "Kay", "米米诺": "Mimino",
+}
+
+
 def key_hint(step, keybinds=None):
     """某一步在游戏里该怎么按；轻击/重击显示次数，如“轻击×3”。"""
     if is_attack(step):

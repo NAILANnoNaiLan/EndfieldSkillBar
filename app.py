@@ -80,6 +80,10 @@ def find_font(size):
     return ImageFont.load_default()
 
 
+THUMB_SHORT = {"Basic Attack": "ATK", "Final Strike": "Final", "Dive Attack": "Dive",
+               "Battle Skill": "Skill", "Combo Skill": "Combo", "Ultimate": "Ult"}
+
+
 class ImageCache:
     """加载图片、缩放。
 
@@ -115,9 +119,15 @@ class ImageCache:
         if img is None:  # 没有图片时生成占位图
             img = Image.new("RGBA", (size, size), color + (255,))
             d = ImageDraw.Draw(img)
-            font = find_font(max(10, size // 5))
-            bbox = d.textbbox((0, 0), label, font=font)
-            w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            label = THUMB_SHORT.get(label, label)  # 英文名太长，占位图里用缩写
+            fs = max(10, size // 5)
+            while True:  # 字放不下就缩小字号
+                font = find_font(fs)
+                bbox = d.textbbox((0, 0), label, font=font)
+                w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+                if w <= size * 0.9 or fs <= 8:
+                    break
+                fs -= 1
             d.text(((size - w) / 2, (size - h) / 2 - bbox[1]), label, fill="white", font=font)
         self._base[key] = img
         return img
@@ -1215,7 +1225,7 @@ class Overlay:
             path = abs_asset(rot.skill_image(m, step))
             round_ = self.images.is_round(path, s, label, TYPE_COLORS[step["type"]])
             img = self.images.get_with_badge(path, s, label, TYPE_COLORS[step["type"]],
-                                             abs_asset(m.get("avatar", "")), s * 2 // 5, m["name"][:2], fade)
+                                             abs_asset(m.get("avatar", "")), s * 2 // 5, rot.op_label(m["name"])[:2], fade)
         cx, cy = x + s / 2, top + s / 2
         lw = max(1, s // 36)
         if is_current:  # 当前技能：底下一圈淡黄光晕，慢慢呼吸
@@ -1969,12 +1979,12 @@ class Editor:
         return img
 
     def _avatar(self, op, size):
-        return self._thumb(abs_asset(op.get("avatar", "")) if op else "", (op["name"][:2] if op else T("空")),
+        return self._thumb(abs_asset(op.get("avatar", "")) if op else "", (rot.op_label(op["name"])[:2] if op else T("空")),
                            (90, 90, 100), size)
 
     def _img_button(self, parent, rel, label, color, tip, cmd):
         img = self._thumb(abs_asset(rel), label, color)
-        return tk.Button(parent, image=img, text=tip, compound="top", command=cmd, width=px(84))
+        return tk.Button(parent, image=img, text=tip, compound="top", command=cmd, width=px(84 if i18n.LANG == "zh" else 128))
 
     def build_current_tab(self):
         if self.nb.index(self.nb.select()) == 0:
@@ -2087,7 +2097,7 @@ class Editor:
         cell.grid(row=i, column=0, sticky="w", pady=3)
         ttk.Label(cell, text=T("{0}号位\n[{1}]", i + 1, rot.key_label(self.kb['slots'][i]['name'])), justify="center",
                   width=6).pack(side="left")
-        tk.Button(cell, image=self._avatar(op, px(48)), text=(op["name"] if op else T("点我选干员")),
+        tk.Button(cell, image=self._avatar(op, px(48)), text=(rot.op_label(op["name"]) if op else T("点我选干员")),
                   compound="top", width=px(84), command=lambda i=i: self.choose_member(i)).pack(side="left")
         sk = ttk.Frame(body)
         sk.grid(row=i, column=1, sticky="w", padx=(10, 0))
@@ -2287,7 +2297,7 @@ class Editor:
             self.refresh_list()    # 技能条上的头像/图标
 
         cols = 8
-        items = [(None, T("空位"))] + [(o, o["name"]) for o in ops]
+        items = [(None, T("空位"))] + [(o, rot.op_label(o["name"])) for o in ops]
         for k, (o, name) in enumerate(items):
             img = self.thumbs.get(abs_asset(o.get("avatar", "")) if o else "", px(56),
                                   name[:2], (90, 90, 100) if o else (60, 60, 60))
@@ -2465,7 +2475,7 @@ class Editor:
         self.op_list.config(yscrollcommand=vsb.set)
         for k, o in enumerate(ops):
             self.op_list.insert("", "end", iid=str(k), image=self._avatar(o, px(34)),
-                                text="  " + o["name"] + (T("（双形态）") if o.get("dual") else ""))
+                                text="  " + rot.op_label(o["name"]) + (T("（双形态）") if o.get("dual") else ""))
         if ops:
             self.op_i = min(self.op_i, len(ops) - 1)
             self.op_list.selection_set(str(self.op_i))
@@ -2530,7 +2540,7 @@ class Editor:
                     self.op_btns[(f, t)] = b
         self.op_name.set(o["name"])
         self.op_dual.set(bool(o.get("dual")))
-        self.op_btns["avatar"].config(image=self._thumb(abs_asset(o.get("avatar", "")), o["name"][:2], (90, 90, 100)))
+        self.op_btns["avatar"].config(image=self._thumb(abs_asset(o.get("avatar", "")), rot.op_label(o["name"])[:2], (90, 90, 100)))
         for f in forms:
             skills = o["skills"] if f == 1 else o["skills2"]
             for t in rot.SKILL_TYPES:
@@ -2542,7 +2552,7 @@ class Editor:
         o = self.cfg["operators"][k]
         if self.op_list.exists(str(k)):
             self.op_list.item(str(k), image=self._avatar(o, px(34)),
-                              text="  " + o["name"] + (T("（双形态）") if o.get("dual") else ""))
+                              text="  " + rot.op_label(o["name"]) + (T("（双形态）") if o.get("dual") else ""))
 
     def save_operators(self):
         """单独保存干员库，立即生效（技能轴的改动仍需点下方的保存）。"""
@@ -2590,7 +2600,7 @@ class Editor:
             return
         o = ops[self.op_i]
         used = [r["name"] for r in self.cfg["rotations"] if o["id"] in r["team"]]
-        msg = T("确定删除干员「{0}」？", o['name'])
+        msg = T("确定删除干员「{0}」？", rot.op_label(o['name']))
         if used:
             msg += T("\n以下技能轴里的这个位置会变成空位：") + T("、").join(used)
         if not messagebox.askyesno(T("删除干员"), msg, parent=self.win):

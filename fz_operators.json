@@ -1,0 +1,789 @@
+{
+ "source": "https://www.fz.wiki/wiki/干员",
+ "base": "https://assets.fz.wiki/",
+ "fetched": "2026-12-07",
+ "aliases": {
+  "诀": [
+   "决"
+  ]
+ },
+ "operators": [
+  {
+   "name": "梨诺",
+   "avatar": "upload/c1/2c/c12c15aaa034959dd93685fe888f6a02a52e5a2a7018ca8ac21db30b592b4e5e.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/4854f0fa60068e23.png",
+    "combo": "06d45acff16d38d9/c8ff2748baa201e1.png",
+    "ultimate": "06d45acff16d38d9/27c36b85232a4ee8.png"
+   }
+  },
+  {
+   "name": "小刻",
+   "avatar": "upload/48/e9/48e975a05e17d9dbec905e319705490679818d5a40380c60dff87a69e49fefaa.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/213e93d91a93513b.png",
+    "combo": "06d45acff16d38d9/c4c7de4cec3d0efb.png",
+    "ultimate": "06d45acff16d38d9/2ba2f3f9f60e67d9.png"
+   }
+  },
+  {
+   "name": "明河",
+   "avatar": "upload/17/47/174719e48efcb3192d4d14f819d91d3527a12e7ba484574244c1ae963b96d9d4.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/cce02bb82a3ad42c.png",
+    "combo": "06d45acff16d38d9/cd9c8d42d6a6511e.png",
+    "ultimate": "06d45acff16d38d9/9a350aeb4fc0d29d.png"
+   }
+  },
+  {
+   "name": "祀",
+   "avatar": "upload/e7/a6/e7a699633d851d5dd459a7d90ed56c7559cff6e66e538181e4c3b3054cf384cc.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/9e9f8c2d28036f3c.png",
+    "combo": "06d45acff16d38d9/7d7cde62920b64e6.png",
+    "ultimate": "06d45acff16d38d9/5a66e3f5abcfed06.png"
+   }
+  },
+  {
+   "name": "提弗洛斯",
+   "avatar": "upload/30/77/3077e89e6039d78744a0a7e94211802a8687c98101a415f71efec3168147b8eb.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/eef3abe992464348.png",
+    "combo": "06d45acff16d38d9/444ba7a06b63170b.png",
+    "ultimate": "06d45acff16d38d9/d14e836e5a199f00.png"
+   }
+  },
+  {
+   "name": "卡缪",
+   "avatar": "upload/08/a4/08a4e5775206a166255653dd5af28fe4f05e2b69ffdb208597f61be219498ec6.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/3e70cbb97dfb67a8.png",
+    "combo": "06d45acff16d38d9/ec36eb7438dbb100.png",
+    "ultimate": "06d45acff16d38d9/74fa0b1f9e14bc34.png"
+   }
+  },
+  {
+   "name": "诀",
+   "avatar": "upload/dd/ad/ddad49f527e2f4df7dfe86d7e1923ed631f26b43a6c82c183155700b8583051a.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/0f6447d0233d837a.png",
+    "combo": "06d45acff16d38d9/1dd84b73931e9631.png",
+    "ultimate": "06d45acff16d38d9/0241630dc2c51ba9.png"
+   },
+   "skills2": {
+    "battle": "06d45acff16d38d9/8d7bafe3c374fbb2.png",
+    "combo": "06d45acff16d38d9/17757e1a19ad562d.png",
+    "ultimate": "06d45acff16d38d9/645bf0789dbd5041.png"
+   },
+   "forms": [
+    "阵诀·智",
+    "阵诀·意"
+   ]
+  },
+  {
+   "name": "弭弗",
+   "avatar": "upload/db/6a/db6ad912628510209920f261af0262fabf6b74de8f4797b27c29afbe4c5bbb29.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/717e99a06caeb5a1.png",
+    "combo": "06d45acff16d38d9/edebebb3235ac47e.png",
+    "ultimate": "06d45acff16d38d9/d9b590af7ef6151b.png"
+   }
+  },
+  {
+   "name": "洁尔佩塔",
+   "avatar": "upload/3c/06/3c06c523e61a2557a5f0c4a2fed130d410b9b823bd73c380bc3fc9a1ce4b1eec.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/9a103fc7336c15c8.png",
+    "combo": "06d45acff16d38d9/a1854e8bbe13a5d1.png",
+    "ultimate": "06d45acff16d38d9/a93301fbb159e3b3.png"
+   }
+  },
+  {
+   "name": "庄方宜",
+   "avatar": "upload/a4/26/a426ed9ccfbf69316728a341991de500bd3cb9a1f18f7caba027b2d41c077a84.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/480f00fee5cafde2.png",
+    "combo": "06d45acff16d38d9/f92edd539e75ec7b.png",
+    "ultimate": "06d45acff16d38d9/bc03a7f42e726a51.png"
+   }
+  },
+  {
+   "name": "骏卫",
+   "avatar": "upload/76/60/7660f7a4c9a2a5c929796ebe24650459fbd0980c669da62673115d7f598265cd.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/d9d03f710859e72c.png",
+    "combo": "06d45acff16d38d9/e473c190d985694f.png",
+    "ultimate": "06d45acff16d38d9/433e70de291e51be.png"
+   }
+  },
+  {
+   "name": "噗切娜",
+   "avatar": "upload/78/d7/78d7fe35ce4593b0bfd4636cbe24a0e4a8cfd1ebb547cd6269455279b6612576.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/20e4b2648fe83878.png",
+    "combo": "06d45acff16d38d9/472d3bcb5fdd1c7c.png",
+    "ultimate": "06d45acff16d38d9/2dc92045623ef5b7.png"
+   }
+  },
+  {
+   "name": "阿列什",
+   "avatar": "upload/52/38/5238d7bda3838d2b7b64a5540f6850a8d769fc17a856de341cbf5ecfc4cc8d96.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/9af40e7f5b7f9bfb.png",
+    "combo": "06d45acff16d38d9/2b5065b835e335a6.png",
+    "ultimate": "06d45acff16d38d9/5599620c42bc3fef.png"
+   }
+  },
+  {
+   "name": "洛茜",
+   "avatar": "upload/32/c6/32c6850db9b38f9da75b3ece18cc2f7ad1055b3f3967320923aa5cc70a752499.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/65f907d301cc942b.png",
+    "combo": "06d45acff16d38d9/84c3efc2c6a6abe0.png",
+    "ultimate": "06d45acff16d38d9/e50f475c83f26df5.png"
+   }
+  },
+  {
+   "name": "伊冯",
+   "avatar": "upload/cc/4b/cc4bc745e51519df54bba448aceada22d1728dc65e79f3a67e3174074a7f2228.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/29dbcd24645b9463.png",
+    "combo": "06d45acff16d38d9/91189b9f6cdcc43e.png",
+    "ultimate": "06d45acff16d38d9/513e8a29b3adb1c7.png"
+   }
+  },
+  {
+   "name": "莱万汀",
+   "avatar": "upload/6a/5b/6a5b0f676ea96a12059a6bea72c7b0006ad53256df3471632b6467f459342afb.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/7fea2a2a078cb402.png",
+    "combo": "06d45acff16d38d9/c63756682521b305.png",
+    "ultimate": "06d45acff16d38d9/e24871aa903d6a1b.png"
+   }
+  },
+  {
+   "name": "黎风",
+   "avatar": "upload/d4/88/d488763612b87226e42a48ba724334175cb6a4ce65cde1d06dfb4aab00f54212.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/50a3ad9762771ed5.png",
+    "combo": "06d45acff16d38d9/89bcd171f1090aa9.png",
+    "ultimate": "06d45acff16d38d9/5209fe490be794f0.png"
+   }
+  },
+  {
+   "name": "汤汤",
+   "avatar": "upload/03/21/032102205bb639b450256429e13bacf641292f622086ad0da5b57881c9a2827f.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/a3d6392eec10d419.png",
+    "combo": "06d45acff16d38d9/8b1de4905077bf57.png",
+    "ultimate": "06d45acff16d38d9/c5ec74aae42257ef.png"
+   }
+  },
+  {
+   "name": "艾尔黛拉",
+   "avatar": "upload/a7/d8/a7d86cc0979ba3cdb75561ac75a8a8088ad196287c5a4fdd3ec0ec2bebafc711.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/20eb49d87d7eef39.png",
+    "combo": "06d45acff16d38d9/130036070fb5f93b.png",
+    "ultimate": "06d45acff16d38d9/b75b60ee28191454.png"
+   }
+  },
+  {
+   "name": "管理员·男",
+   "avatar": "upload/2d/be/2dbe86ab5065204bf4b4c95f9872ed732bddca7cfd0a229d21d5ab7ef5636728.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/385f5bf0c86c3ad0.png",
+    "combo": "06d45acff16d38d9/cffab451f0dba39f.png",
+    "ultimate": "06d45acff16d38d9/d178e19652226366.png"
+   }
+  },
+  {
+   "name": "别礼",
+   "avatar": "upload/0e/ec/0eecb53044417478592268be962fb2952e3f289f54cce40a32279c0adb2cb740.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/ffff210b1990007c.png",
+    "combo": "06d45acff16d38d9/dcbe3141c133faa6.png",
+    "ultimate": "06d45acff16d38d9/8f49d04fcd487362.png"
+   }
+  },
+  {
+   "name": "余烬",
+   "avatar": "upload/83/2e/832e5ccecd32dffb73eda63d37bfffd64c68e20450dac5a8a90cc3263be6fa9c.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/a927e9104ee97cf9.png",
+    "combo": "06d45acff16d38d9/48f6420be8593137.png",
+    "ultimate": "06d45acff16d38d9/4266c4da36bbf473.png"
+   }
+  },
+  {
+   "name": "管理员·女",
+   "avatar": "upload/57/f0/57f0b3fd1bf6ea072ae6a39e29265ab494e83ced1e4b209b48589c2377b74ec0.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/385f5bf0c86c3ad0.png",
+    "combo": "06d45acff16d38d9/cffab451f0dba39f.png",
+    "ultimate": "06d45acff16d38d9/d178e19652226366.png"
+   }
+  },
+  {
+   "name": "大潘",
+   "avatar": "upload/97/31/9731a2a5061a2ae8802a014c3d680a52b0d510dc1186b3e9ac511cd1c1e24f7a.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/bc5383c04e7d00b5.png",
+    "combo": "06d45acff16d38d9/cc3ae94f6e7794a0.png",
+    "ultimate": "06d45acff16d38d9/5b608e8d840d633b.png"
+   }
+  },
+  {
+   "name": "艾维文娜",
+   "avatar": "upload/aa/d3/aad37334b3772e7b1c54ec92ad87fb9b835d26f900b24e283f19926342addaa1.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/ef3bcaf72362d888.png",
+    "combo": "06d45acff16d38d9/354ddc61f51d4404.png",
+    "ultimate": "06d45acff16d38d9/50d498962863edf6.png"
+   }
+  },
+  {
+   "name": "安塔尔",
+   "avatar": "upload/58/8e/588e8393fe45b4579944fb8995e2a750dc2adb6a1339c1fe03c41ad0ddc63e8c.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/4405ff8a74326712.png",
+    "combo": "06d45acff16d38d9/af478d98554f9bfc.png",
+    "ultimate": "06d45acff16d38d9/90d557998bb3ff70.png"
+   }
+  },
+  {
+   "name": "萤石",
+   "avatar": "upload/c8/33/c833ecd5d51b933fa88aa30053106df5110a27b150f835634ce67e9862aab0a5.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/0e321e6a2218e7e0.png",
+    "combo": "06d45acff16d38d9/dea53601a0fd0839.png",
+    "ultimate": "06d45acff16d38d9/be41956c793bb444.png"
+   }
+  },
+  {
+   "name": "埃特拉",
+   "avatar": "upload/c5/04/c5044ea55c9caa5f58e4c2eb44625bbfd1173a2cc193fd9537a34eef5939491c.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/24a0e9335d1b4749.png",
+    "combo": "06d45acff16d38d9/3306b26642ecb862.png",
+    "ultimate": "06d45acff16d38d9/3e30616202c11a0e.png"
+   }
+  },
+  {
+   "name": "秋栗",
+   "avatar": "upload/1b/17/1b178d68338302197daa5e0caf545fede725d942533d91cf285d99c1f89b28de.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/75dc445df98cb449.png",
+    "combo": "06d45acff16d38d9/0d7beb3490322850.png",
+    "ultimate": "06d45acff16d38d9/49d204c13df28bbd.png"
+   }
+  },
+  {
+   "name": "昼雪",
+   "avatar": "upload/ef/bd/efbdb8b0e433bd5ab85c5c826df3ea9a2a68f1ad522fa26d465d054e5fa9201c.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/20a5cb44eb11d3d9.png",
+    "combo": "06d45acff16d38d9/20351b15b563bcf9.png",
+    "ultimate": "06d45acff16d38d9/f70c35a73f5d9136.png"
+   }
+  },
+  {
+   "name": "陈千语",
+   "avatar": "upload/b2/9e/b29e0c02b611ba3eb68f9830431c68e07c851312de657150399c189777746d09.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/29018858f4fbf5b3.png",
+    "combo": "06d45acff16d38d9/7d1688fecf0ef17a.png",
+    "ultimate": "06d45acff16d38d9/00db111bc5115389.png"
+   }
+  },
+  {
+   "name": "佩丽卡",
+   "avatar": "upload/de/fa/defa72fbf617fdec9c17c54dd0b89ce643cd51b373d840f473ecdcfe798e0c37.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/7171f748ff06ca35.png",
+    "combo": "06d45acff16d38d9/1f205b016634c5de.png",
+    "ultimate": "06d45acff16d38d9/4bf7131d3c0853e6.png"
+   }
+  },
+  {
+   "name": "赛希",
+   "avatar": "upload/47/eb/47ebd77037123007a91207c0cdb702ab506678f3872506e5e665ea66ca07109f.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/6377a64a68186f93.png",
+    "combo": "06d45acff16d38d9/d4f2af5c9a10773a.png",
+    "ultimate": "06d45acff16d38d9/961cef1c31c1a2e4.png"
+   }
+  },
+  {
+   "name": "弧光",
+   "avatar": "upload/a2/0e/a20e6ca9cd7e8b0d5db8568fbda4a20255836848595e30aa79cb0f2c115d97a2.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/194a727dceb9510d.png",
+    "combo": "06d45acff16d38d9/db77bb136e46db03.png",
+    "ultimate": "06d45acff16d38d9/35e4c107ed9437e8.png"
+   }
+  },
+  {
+   "name": "狼卫",
+   "avatar": "upload/06/aa/06aa042a0c646ebacd0fcda45bf66cabd3389cc73574cad08a1ced5363763bea.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/2b89b53d3a9f55d0.png",
+    "combo": "06d45acff16d38d9/9432315932206a35.png",
+    "ultimate": "06d45acff16d38d9/5bfc7df40d74d88e.png"
+   }
+  },
+  {
+   "name": "卡契尔",
+   "avatar": "upload/43/26/43264af9cd05602309b47976c873159546e5082d6ebfd25ebfc6443410cc7583.png",
+   "skills": {
+    "battle": "06d45acff16d38d9/1ef14d5a3413d4c0.png",
+    "combo": "06d45acff16d38d9/a16c9415a0bc4ea7.png",
+    "ultimate": "06d45acff16d38d9/751b2bad175651d4.png"
+   }
+  }
+ ],
+ "frame_styles": {
+  "S0": [
+   [
+    "img",
+    "06d45acff16d38d9/496be2ef6a05aecc.png",
+    [
+     4.6875,
+     0.7812,
+     94.5312,
+     94.5312
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b4ea83564209384e.png",
+    "rgb(255, 192, 0)",
+    [
+     13.0469,
+     50,
+     73.0625,
+     44.1797
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S1": [
+   [
+    "img",
+    "06d45acff16d38d9/003dc73a75763cc9.png",
+    [
+     1.5625,
+     0.7812,
+     97.6562,
+     97.6562
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b597f3b10967db55.png",
+    "rgb(255, 192, 0)",
+    [
+     14.0625,
+     14.4531,
+     70.3125,
+     71.0938
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S2": [
+   [
+    "img",
+    "06d45acff16d38d9/496be2ef6a05aecc.png",
+    [
+     4.6875,
+     0.7812,
+     94.5312,
+     94.5312
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b4ea83564209384e.png",
+    "rgb(95, 95, 95)",
+    [
+     13.0469,
+     50,
+     73.0625,
+     44.1797
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S3": [
+   [
+    "img",
+    "06d45acff16d38d9/496be2ef6a05aecc.png",
+    [
+     4.6875,
+     0.7812,
+     94.5312,
+     94.5312
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b4ea83564209384e.png",
+    "rgb(171, 191, 0)",
+    [
+     13.0469,
+     50,
+     73.0625,
+     44.1797
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S4": [
+   [
+    "img",
+    "06d45acff16d38d9/003dc73a75763cc9.png",
+    [
+     1.5625,
+     0.7812,
+     97.6562,
+     97.6562
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b597f3b10967db55.png",
+    "rgb(171, 191, 0)",
+    [
+     14.0625,
+     14.4531,
+     70.3125,
+     71.0938
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S5": [
+   [
+    "img",
+    "06d45acff16d38d9/496be2ef6a05aecc.png",
+    [
+     4.6875,
+     0.7812,
+     94.5312,
+     94.5312
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b4ea83564209384e.png",
+    "rgb(33, 198, 208)",
+    [
+     13.0469,
+     50,
+     73.0625,
+     44.1797
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S6": [
+   [
+    "img",
+    "06d45acff16d38d9/003dc73a75763cc9.png",
+    [
+     1.5625,
+     0.7812,
+     97.6562,
+     97.6562
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b597f3b10967db55.png",
+    "rgb(33, 198, 208)",
+    [
+     14.0625,
+     14.4531,
+     70.3125,
+     71.0938
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S7": [
+   [
+    "img",
+    "06d45acff16d38d9/496be2ef6a05aecc.png",
+    [
+     4.6875,
+     0.7812,
+     94.5312,
+     94.5312
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b4ea83564209384e.png",
+    "rgb(255, 98, 61)",
+    [
+     13.0469,
+     50,
+     73.0625,
+     44.1797
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S8": [
+   [
+    "img",
+    "06d45acff16d38d9/003dc73a75763cc9.png",
+    [
+     1.5625,
+     0.7812,
+     97.6562,
+     97.6562
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b597f3b10967db55.png",
+    "rgb(255, 98, 61)",
+    [
+     14.0625,
+     14.4531,
+     70.3125,
+     71.0938
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ],
+  "S9": [
+   [
+    "img",
+    "06d45acff16d38d9/003dc73a75763cc9.png",
+    [
+     1.5625,
+     0.7812,
+     97.6562,
+     97.6562
+    ]
+   ],
+   [
+    "mask",
+    "06d45acff16d38d9/b597f3b10967db55.png",
+    "rgb(95, 95, 95)",
+    [
+     14.0625,
+     14.4531,
+     70.3125,
+     71.0938
+    ]
+   ],
+   [
+    "glyph",
+    [
+     9.375,
+     9.375,
+     81.25,
+     81.25
+    ]
+   ]
+  ]
+ },
+ "glyph_style": {
+  "06d45acff16d38d9/4854f0fa60068e23.png": "S0",
+  "06d45acff16d38d9/c8ff2748baa201e1.png": "S0",
+  "06d45acff16d38d9/27c36b85232a4ee8.png": "S1",
+  "06d45acff16d38d9/213e93d91a93513b.png": "S3",
+  "06d45acff16d38d9/c4c7de4cec3d0efb.png": "S3",
+  "06d45acff16d38d9/2ba2f3f9f60e67d9.png": "S4",
+  "06d45acff16d38d9/cce02bb82a3ad42c.png": "S2",
+  "06d45acff16d38d9/cd9c8d42d6a6511e.png": "S0",
+  "06d45acff16d38d9/9a350aeb4fc0d29d.png": "S1",
+  "06d45acff16d38d9/9e9f8c2d28036f3c.png": "S5",
+  "06d45acff16d38d9/7d7cde62920b64e6.png": "S5",
+  "06d45acff16d38d9/5a66e3f5abcfed06.png": "S6",
+  "06d45acff16d38d9/eef3abe992464348.png": "S3",
+  "06d45acff16d38d9/444ba7a06b63170b.png": "S3",
+  "06d45acff16d38d9/d14e836e5a199f00.png": "S4",
+  "06d45acff16d38d9/3e70cbb97dfb67a8.png": "S7",
+  "06d45acff16d38d9/ec36eb7438dbb100.png": "S7",
+  "06d45acff16d38d9/74fa0b1f9e14bc34.png": "S8",
+  "06d45acff16d38d9/0f6447d0233d837a.png": "S3",
+  "06d45acff16d38d9/8d7bafe3c374fbb2.png": "S3",
+  "06d45acff16d38d9/1dd84b73931e9631.png": "S3",
+  "06d45acff16d38d9/17757e1a19ad562d.png": "S3",
+  "06d45acff16d38d9/0241630dc2c51ba9.png": "S4",
+  "06d45acff16d38d9/645bf0789dbd5041.png": "S4",
+  "06d45acff16d38d9/717e99a06caeb5a1.png": "S2",
+  "06d45acff16d38d9/edebebb3235ac47e.png": "S2",
+  "06d45acff16d38d9/d9b590af7ef6151b.png": "S9",
+  "06d45acff16d38d9/9a103fc7336c15c8.png": "S3",
+  "06d45acff16d38d9/a1854e8bbe13a5d1.png": "S3",
+  "06d45acff16d38d9/a93301fbb159e3b3.png": "S4",
+  "06d45acff16d38d9/480f00fee5cafde2.png": "S0",
+  "06d45acff16d38d9/f92edd539e75ec7b.png": "S0",
+  "06d45acff16d38d9/bc03a7f42e726a51.png": "S1",
+  "06d45acff16d38d9/d9d03f710859e72c.png": "S2",
+  "06d45acff16d38d9/e473c190d985694f.png": "S2",
+  "06d45acff16d38d9/433e70de291e51be.png": "S9",
+  "06d45acff16d38d9/20e4b2648fe83878.png": "S3",
+  "06d45acff16d38d9/472d3bcb5fdd1c7c.png": "S2",
+  "06d45acff16d38d9/2dc92045623ef5b7.png": "S9",
+  "06d45acff16d38d9/9af40e7f5b7f9bfb.png": "S2",
+  "06d45acff16d38d9/2b5065b835e335a6.png": "S2",
+  "06d45acff16d38d9/5599620c42bc3fef.png": "S6",
+  "06d45acff16d38d9/65f907d301cc942b.png": "S2",
+  "06d45acff16d38d9/84c3efc2c6a6abe0.png": "S2",
+  "06d45acff16d38d9/e50f475c83f26df5.png": "S8",
+  "06d45acff16d38d9/29dbcd24645b9463.png": "S5",
+  "06d45acff16d38d9/91189b9f6cdcc43e.png": "S5",
+  "06d45acff16d38d9/513e8a29b3adb1c7.png": "S6",
+  "06d45acff16d38d9/7fea2a2a078cb402.png": "S7",
+  "06d45acff16d38d9/c63756682521b305.png": "S7",
+  "06d45acff16d38d9/e24871aa903d6a1b.png": "S8",
+  "06d45acff16d38d9/50a3ad9762771ed5.png": "S2",
+  "06d45acff16d38d9/89bcd171f1090aa9.png": "S2",
+  "06d45acff16d38d9/5209fe490be794f0.png": "S9",
+  "06d45acff16d38d9/a3d6392eec10d419.png": "S5",
+  "06d45acff16d38d9/8b1de4905077bf57.png": "S5",
+  "06d45acff16d38d9/c5ec74aae42257ef.png": "S6",
+  "06d45acff16d38d9/20eb49d87d7eef39.png": "S3",
+  "06d45acff16d38d9/130036070fb5f93b.png": "S3",
+  "06d45acff16d38d9/b75b60ee28191454.png": "S4",
+  "06d45acff16d38d9/385f5bf0c86c3ad0.png": "S2",
+  "06d45acff16d38d9/cffab451f0dba39f.png": "S2",
+  "06d45acff16d38d9/d178e19652226366.png": "S9",
+  "06d45acff16d38d9/ffff210b1990007c.png": "S5",
+  "06d45acff16d38d9/dcbe3141c133faa6.png": "S5",
+  "06d45acff16d38d9/8f49d04fcd487362.png": "S6",
+  "06d45acff16d38d9/a927e9104ee97cf9.png": "S7",
+  "06d45acff16d38d9/48f6420be8593137.png": "S2",
+  "06d45acff16d38d9/4266c4da36bbf473.png": "S8",
+  "06d45acff16d38d9/bc5383c04e7d00b5.png": "S2",
+  "06d45acff16d38d9/cc3ae94f6e7794a0.png": "S2",
+  "06d45acff16d38d9/5b608e8d840d633b.png": "S9",
+  "06d45acff16d38d9/ef3bcaf72362d888.png": "S0",
+  "06d45acff16d38d9/354ddc61f51d4404.png": "S0",
+  "06d45acff16d38d9/50d498962863edf6.png": "S1",
+  "06d45acff16d38d9/4405ff8a74326712.png": "S0",
+  "06d45acff16d38d9/af478d98554f9bfc.png": "S0",
+  "06d45acff16d38d9/90d557998bb3ff70.png": "S1",
+  "06d45acff16d38d9/0e321e6a2218e7e0.png": "S3",
+  "06d45acff16d38d9/dea53601a0fd0839.png": "S3",
+  "06d45acff16d38d9/be41956c793bb444.png": "S4",
+  "06d45acff16d38d9/24a0e9335d1b4749.png": "S5",
+  "06d45acff16d38d9/3306b26642ecb862.png": "S2",
+  "06d45acff16d38d9/3e30616202c11a0e.png": "S9",
+  "06d45acff16d38d9/75dc445df98cb449.png": "S7",
+  "06d45acff16d38d9/0d7beb3490322850.png": "S2",
+  "06d45acff16d38d9/49d204c13df28bbd.png": "S8",
+  "06d45acff16d38d9/20a5cb44eb11d3d9.png": "S5",
+  "06d45acff16d38d9/20351b15b563bcf9.png": "S5",
+  "06d45acff16d38d9/f70c35a73f5d9136.png": "S6",
+  "06d45acff16d38d9/29018858f4fbf5b3.png": "S2",
+  "06d45acff16d38d9/7d1688fecf0ef17a.png": "S2",
+  "06d45acff16d38d9/00db111bc5115389.png": "S9",
+  "06d45acff16d38d9/7171f748ff06ca35.png": "S0",
+  "06d45acff16d38d9/1f205b016634c5de.png": "S0",
+  "06d45acff16d38d9/4bf7131d3c0853e6.png": "S1",
+  "06d45acff16d38d9/6377a64a68186f93.png": "S5",
+  "06d45acff16d38d9/d4f2af5c9a10773a.png": "S5",
+  "06d45acff16d38d9/961cef1c31c1a2e4.png": "S6",
+  "06d45acff16d38d9/194a727dceb9510d.png": "S0",
+  "06d45acff16d38d9/db77bb136e46db03.png": "S2",
+  "06d45acff16d38d9/35e4c107ed9437e8.png": "S1",
+  "06d45acff16d38d9/2b89b53d3a9f55d0.png": "S7",
+  "06d45acff16d38d9/9432315932206a35.png": "S7",
+  "06d45acff16d38d9/5bfc7df40d74d88e.png": "S8",
+  "06d45acff16d38d9/1ef14d5a3413d4c0.png": "S2",
+  "06d45acff16d38d9/a16c9415a0bc4ea7.png": "S2",
+  "06d45acff16d38d9/751b2bad175651d4.png": "S9",
+  "06d45acff16d38d9/1058e1d4f39df553.png": "S2",
+  "06d45acff16d38d9/6460619d1d447687.png": "S2"
+ },
+ "attack_icons": {
+  "light": "06d45acff16d38d9/1058e1d4f39df553.png",
+  "heavy": "06d45acff16d38d9/6460619d1d447687.png",
+  "jump": "06d45acff16d38d9/5b608e8d840d633b.png"
+ },
+ "attack_icons_from": {
+  "light": "洛茜 普通攻击",
+  "heavy": "小刻 普通攻击",
+  "jump": "大潘 终结技"
+ }
+}

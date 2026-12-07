@@ -17,6 +17,17 @@ def T(text, *args):
 
 
 EN = {
+    "从 fz.wiki 导入干员图标": "Import operator icons from fz.wiki",
+    "导入": "Import",
+    "读取 fz_operators.json 失败：{0}": "Could not read fz_operators.json: {0}",
+    "从 fz.wiki 导入": "Import from fz.wiki",
+    "将下载 {0} 名干员的头像和技能图标（来源：fz.wiki），并加入干员库。\n已有的同名干员只补空着的图片，你上传过的不会被覆盖。\n\n继续？": "This downloads avatars and skill icons of {0} operators (source: fz.wiki) and adds them to your operators.\nOperators you already have only get their empty images filled; images you uploaded are kept.\n\nContinue?",
+    "下载中 {0}/{1}…": "Downloading {0}/{1}…",
+    "新增干员 {0} 名，补全图片 {1} 名。干员库已保存。": "Added {0} operators, filled images for {1}. Operators saved.",
+    "\n有 {0} 张图片下载失败（网络问题），可以稍后再点一次导入补上。": "\n{0} images failed to download (network problem). Click import again later to fill them in.",
+    "导入完成": "Import done",
+    "要把你上传的轻击 / 重击 / 跳跃攻击图标换成 wiki 的图标吗？\n（轻击 = 洛茜普通攻击，重击 = 小刻普通攻击，跳跃攻击 = 大潘终结技）": "Replace your uploaded Basic Attack / Final Strike / Dive Attack icons with the wiki icons?\n(Basic Attack = Rossi's Basic Attack, Final Strike = Kay's Basic Attack, Dive Attack = Da Pan's Ultimate)",
+    "还没有干员，点左下「新增干员」或「从 fz.wiki 导入」开始。": "No operators yet. Click \"Add operator\" or \"Import from fz.wiki\" at the bottom left to start.",
     "侧键1": "Mouse 4",
     "侧键2": "Mouse 5",
     "中键": "Middle Click",

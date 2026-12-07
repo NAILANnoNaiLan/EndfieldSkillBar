@@ -2485,6 +2485,10 @@ class Editor:
         row.pack(fill="x", pady=4)
         ttk.Button(row, text=T("新增干员"), command=self.add_operator).pack(side="left")
         ttk.Button(row, text=T("删除"), command=self.delete_operator).pack(side="left", padx=4)
+        self.fz_btn = ttk.Button(left, text=T("从 fz.wiki 导入干员图标"), command=self.import_fz)
+        self.fz_btn.pack(fill="x", pady=(4, 0))
+        self.fz_status = ttk.Label(left, text="", foreground=SUBTEXT)
+        self.fz_status.pack(anchor="w")
         self.op_save_btn = ttk.Button(left, text=T("保存干员库"), style="Accent.TButton", command=self.save_operators)
         self.op_save_btn.pack(fill="x", pady=(6, 0))
         self.op_saved = ttk.Label(left, text="", foreground="#7bd88f")
@@ -2507,7 +2511,7 @@ class Editor:
             for w in right.winfo_children():
                 w.destroy()
             self.op_layout = None
-            ttk.Label(right, text=T("还没有干员，点左下「新增干员」开始。")).pack()
+            ttk.Label(right, text=T("还没有干员，点左下「新增干员」或「从 fz.wiki 导入」开始。")).pack()
             return
         o = ops[self.op_i]
         forms = (1, 2) if o.get("dual") else (1,)
@@ -2610,6 +2614,65 @@ class Editor:
         del ops[self.op_i]
         self.op_i = max(0, self.op_i - 1)
         self.build_op_tab()
+
+    # ---------- 从 fz.wiki 导入 ----------
+    def import_fz(self):
+        """下载 fz_operators.json 里列出的头像和技能图，合并进干员库（不覆盖你自己上传的图）。"""
+        import fz_import
+        try:
+            data = fz_import.load_data()
+        except Exception as e:
+            messagebox.showerror(T("导入"), T("读取 fz_operators.json 失败：{0}", e), parent=self.win)
+            return
+        n = len(data["operators"])
+        if not messagebox.askyesno(
+                T("从 fz.wiki 导入"),
+                T("将下载 {0} 名干员的头像和技能图标（来源：fz.wiki），并加入干员库。\n已有的同名干员只补空着的图片，你上传过的不会被覆盖。\n\n继续？", n),
+                parent=self.win):
+            return
+        self._apply_op_name(rebuild=False)
+        self.fz_btn.config(state="disabled")
+        result = {}
+
+        def progress(k, total):
+            result["p"] = (k, total)
+
+        def work():
+            try:
+                result["r"] = fz_import.download_all(data, data_dir(), progress)
+            except Exception as e:
+                result["r"] = ({}, [("*", str(e))])
+
+        threading.Thread(target=work, daemon=True).start()
+
+        def poll():
+            try:
+                _poll()
+            except tk.TclError:  # 编辑窗口已关闭
+                pass
+
+        def _poll():
+            if "r" not in result:
+                k, total = result.get("p", (0, 0))
+                self.fz_status.config(text=T("下载中 {0}/{1}…", k, total))
+                self.win.after(200, poll)
+                return
+            files, failed = result["r"]
+            replace_attack = False
+            if fz_import.user_attack_icons(self.cfg, data):
+                replace_attack = messagebox.askyesno(
+                    T("从 fz.wiki 导入"), T("要把你上传的轻击 / 重击 / 跳跃攻击图标换成 wiki 的图标吗？\n（轻击 = 洛茜普通攻击，重击 = 小刻普通攻击，跳跃攻击 = 大潘终结技）"),
+                    parent=self.win)
+            added, filled = fz_import.merge(self.cfg, data, files, replace_attack)
+            self.ov.save_operators(self.cfg["operators"], self.cfg["attack_icons"])
+            self.thumbs.clear()
+            self.build_op_tab()
+            msg = T("新增干员 {0} 名，补全图片 {1} 名。干员库已保存。", len(added), len(filled))
+            if failed:
+                msg += T("\n有 {0} 张图片下载失败（网络问题），可以稍后再点一次导入补上。", len(failed))
+            messagebox.showinfo(T("导入完成"), msg, parent=self.win)
+
+        poll()
 
     def _pick_image(self):
         return filedialog.askopenfilename(parent=self.win, title=T("选择图片"),
